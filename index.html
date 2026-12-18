@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <meta
             http-equiv="Content-Security-Policy"
-            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-wRheWZFQwvCC5uFQd6IcbdCXwpAJbhbtFCu+IbG0uhg='; connect-src 'self'; base-uri 'none'; form-action 'none'"
+            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-WzfnjHGYl44z3qoOjsdF9WeG5slLIDWmrK2G/ccuSls='; connect-src 'self'; base-uri 'none'; form-action 'none'"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" /><title>EuroLeague Fantasy Dashboard</title>
         <style>
@@ -747,19 +747,9 @@ button.col.season-start {
 }
 
 .snapshot {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    align-items: center;
     background: #e4ebf5;
     padding: 10px var(--gutter);
     color: #304866;
-}
-.open-key {
-    border: 0;
-    white-space: nowrap;
-    background: #184fa5;
-    color: white;
 }
 @media (max-width: 900px) {
     body {
@@ -1395,7 +1385,6 @@ const views = { Collector: collector, Season: season, Players: players };
 let current = "Collector",
     data;
 function freshness(report) {
-    if (report.mode === "sample") return "Illustrative data";
     return (
         (report.mode === "snapshot" ? "Collected " : "Refreshed ") +
         date(report.now)
@@ -1509,10 +1498,8 @@ function draw() {
             el(
                 "div",
                 "archive-note",
-                data.mode === "sample"
-                    ? "Sample season · All names and results are fictional."
-                    : yearLabel(data.season) +
-                          " regular season · Official game logs. Fantasy points are estimates. Historical prices and personal results are unavailable."
+                yearLabel(data.season) +
+                    " regular season · Official game logs. Fantasy points are estimates. Historical prices and personal results are unavailable."
             )
         );
     }
@@ -2604,29 +2591,19 @@ function clubHistory(page) {
     );
 }
 
-window.resetComparison = report => {
-    reports.clear();
-    visits.length = 0;
-    position = 0;
-    pending = data = undefined;
-    pages = [];
+window.startComparison = report => {
     current = "Compare";
-    comparison = { kind: "Players", all: false };
-    Object.assign(search, {
-        text: "",
-        club: "",
-        round: "",
-        position: "",
-        page: 0
-    });
     window.render(report);
-    window.scrollTo(0, 0);
 };
 window.cancelRefresh = () => {
     pending = undefined;
     $("nav").inert = $("main").inert = false;
     $("#refresh").disabled = false;
-    draw();
+    if (data) draw();
+    else {
+        $("#asof").textContent = "";
+        $("main").replaceChildren();
+    }
 };
 
 ;/* global window, positionFilter, document, views, comparison, editions, action, el, panel, table, fixed, yearLabel, shortDate, firstGame, $ */
@@ -3515,93 +3492,21 @@ views.Compare = report => {
     update();
 };
 
-;/* global window, views, el, action, $, reports */
+;/* global window, views, el, $, reports */
 (() => {
     delete views.Collector;
-    const bar = el("aside", "snapshot");
-    const message = el("span");
-    message.setAttribute("role", "status");
-    const file = el("input");
-    file.type = "file";
-    file.accept = ".elfkey";
-    file.hidden = true;
-    const open = action("Open seasons", () => file.click(), "open-key");
-    bar.append(message, open, file);
-    $("nav").after(bar);
-    let view, key, manifest;
+    const message = el("aside", "snapshot");
+    message.setAttribute("role", "alert");
+    message.hidden = true;
+    $("nav").after(message);
+    let manifest;
+    const view = window.crypto.randomUUID();
+    window.history.replaceState({ view, index: 0 }, "");
     window.history.scrollRestoration = "manual";
     window.recordVisit = index => window.history.pushState({ view, index }, "");
     window.addEventListener("popstate", event => {
         if (event.state?.view === view) window.restoreVisit(event.state.index);
     });
-    function start(report) {
-        view = window.crypto.randomUUID();
-        window.history.replaceState({ view, index: 0 }, "");
-        window.resetComparison(report);
-    }
-
-    // The sample is independent of the collector and the encrypted files.
-    function sample() {
-        const fixtures = [],
-            players = [];
-        const names = [
-            "Alex Vale",
-            "Blair North",
-            "Cleo West",
-            "Dani Hill",
-            "Eli Green",
-            "Finn Dale",
-            "Gabe Stone",
-            "Harper Reed"
-        ];
-        const scores = [
-            [12, 18, 23, 16, 11, 19, 28, 22, 14, 24, 20, 27],
-            [19, 15, 12, 21, 25, 16, 13, 18, null, 17, 26, 21]
-        ];
-        for (let i = 0; i < 12; i++) {
-            const tip = Date.UTC(2026, 9, 1 + i * 7, 18),
-                round = i + 1;
-            const teams = [
-                { code: "HBR", name: "Harbor", score: 73 + ((i * 7) % 23) },
-                { code: "RDG", name: "Ridge", score: 82 + ((i * 11) % 15) }
-            ];
-            if (teams[0].score === teams[1].score) teams[0].score++;
-            fixtures.push({ round, tip, game: round, teams });
-            names.forEach((name, n) => {
-                const team = teams[n % 2],
-                    coach = n >= 6;
-                const points =
-                    n < 2 ? scores[n][i] : 8 + ((i * 5 + n * 7) % 16);
-                players.push({
-                    name,
-                    round,
-                    tip,
-                    points,
-                    profile: name,
-                    career: coach ? null : name,
-                    club: team.name,
-                    clubCode: team.code,
-                    opponent: teams[1 - (n % 2)].name,
-                    position: ["G", "F", "C", "G", "F", "C", "HC", "HC"][n],
-                    status: coach ? "coach" : points == null ? "dnp" : "played",
-                    seconds: coach || points == null ? null : 990 + points * 26,
-                    pir: coach ? null : points,
-                    price: null
-                });
-            });
-        }
-        return {
-            mode: "sample",
-            season: "E2026",
-            currentSeason: "E2026",
-            archives: [],
-            expectedClubs: 2,
-            scores: { latest: 12, rows: [] },
-            fixtures,
-            players
-        };
-    }
-
     async function get(path) {
         const res = await fetch(path, {
             credentials: "omit",
@@ -3614,14 +3519,14 @@ views.Compare = report => {
     async function index() {
         const m = await (await get("manifest.json")).json();
         if (
-            m.version !== 1 ||
+            m.version !== 2 ||
             !Number.isSafeInteger(m.collectedAt) ||
             !m.seasons.length ||
             m.current !== m.seasons[0].season ||
             !m.seasons.every(
                 s =>
                     Number.isSafeInteger(s.bytes) &&
-                    s.bytes >= 28 &&
+                    s.bytes > 0 &&
                     /^E\d{4}$/.test(s.season) &&
                     /^[a-f0-9]{64}$/.test(s.sha256)
             )
@@ -3629,14 +3534,16 @@ views.Compare = report => {
             throw new Error();
         return m;
     }
-    async function load(m, code, k) {
+    async function load(m, code) {
         const entry = m.seasons.find(s => s.season === code);
         const old = reports.get(code);
         let raw;
         if (old?.digest === entry.sha256) raw = old;
         else {
             const bytes = new Uint8Array(
-                await (await get(code + ".bin?v=" + entry.sha256)).arrayBuffer()
+                await (
+                    await get(code + ".json?v=" + entry.sha256)
+                ).arrayBuffer()
             );
             const digest = await window.crypto.subtle.digest("SHA-256", bytes);
             if (
@@ -3646,22 +3553,7 @@ views.Compare = report => {
                 ).join("") !== entry.sha256
             )
                 throw new Error();
-            const compressed = await window.crypto.subtle.decrypt(
-                {
-                    name: "AES-GCM",
-                    iv: bytes.slice(0, 12),
-                    additionalData: new TextEncoder().encode(
-                        "euroleague-dashboard:v1:" + code
-                    )
-                },
-                k,
-                bytes.slice(12)
-            );
-            raw = await new Response(
-                new Blob([compressed])
-                    .stream()
-                    .pipeThrough(new DecompressionStream("gzip"))
-            ).json();
+            raw = JSON.parse(new TextDecoder().decode(bytes));
             if (
                 raw.season !== code ||
                 !raw.fixtures?.length ||
@@ -3676,7 +3568,9 @@ views.Compare = report => {
                 ? Math.max(...raw.fixtures.map(f => f.round))
                 : 2 * (expectedClubs - 1);
         return {
-            ...raw,
+            season: code,
+            fixtures: raw.fixtures,
+            players: raw.players,
             expectedClubs,
             mode: "snapshot",
             digest: entry.sha256,
@@ -3686,60 +3580,40 @@ views.Compare = report => {
             scores: { latest, rows: [] }
         };
     }
-    async function update(code, selectedFile) {
+    async function update(code) {
         window.beginRefresh();
-        open.disabled = true;
+        message.hidden = true;
         try {
-            if (selectedFile) {
-                if (selectedFile.size !== 32) throw new Error();
-                const k = await window.crypto.subtle.importKey(
-                    "raw",
-                    await selectedFile.arrayBuffer(),
-                    "AES-GCM",
-                    false,
-                    ["decrypt"]
-                );
-                const m = await index();
-                const first = await load(m, m.current, k);
-                start(first);
-                manifest = m;
-                key = k;
-                open.hidden = true;
+            const m = code ? manifest : await index();
+            if (!manifest) {
+                const first = await load(m, m.current);
+                window.startComparison(first);
             } else {
-                const m = code ? manifest : await index();
-                // Refresh all already-open seasons together, without mixing versions.
+                // Refresh loaded seasons together, reusing unchanged JSON.
                 const list =
-                    code === "all"
+                    code === "all" ||
+                    (!code && window.refreshSeason() === "all")
                         ? m.seasons.map(s => s.season)
                         : code
                           ? [code]
-                          : Array.from(reports.keys());
-                const loaded = await Promise.all(
-                    list.map(s => load(m, s, key))
+                          : Array.from(new Set([m.current, ...reports.keys()]));
+                const [first, ...editions] = await Promise.all(
+                    list.map(s => load(m, s))
                 );
-                manifest = m;
-                const [first, ...editions] = loaded;
                 window.render(editions.length ? { ...first, editions } : first);
             }
-            message.textContent = "Collected seasons · Key stays in this tab";
+            manifest = m;
         } catch {
-            message.textContent = selectedFile
-                ? "Could not open seasons. Check the key file and connection."
-                : "Season unavailable. Showing the last loaded data. Try Refresh.";
             window.cancelRefresh();
-        } finally {
-            open.disabled = false;
-            file.value = "";
+            message.textContent = manifest
+                ? "Season unavailable. Showing the last loaded data. Try Refresh."
+                : "Could not load the dashboard. Check your connection and try Refresh.";
+            message.hidden = false;
         }
     }
-    window.switchSeason = code => update(code || manifest.current);
-    file.onchange = () => {
-        if (file.files[0]) update(null, file.files[0]);
-    };
-    $("#refresh").onclick = () => (key ? update() : window.location.reload());
-    message.textContent =
-        "Sample data · Choose your .elfkey file to view collected seasons.";
-    start(sample());
+    window.switchSeason = code => update(code || manifest?.current);
+    $("#refresh").onclick = () => update();
+    update();
 })();
 </script>
     </body>
