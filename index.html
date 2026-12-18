@@ -1,0 +1,3747 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-niK12r64OmrX6yLbq3Crg6+N/fI4U+if9h1jN8MCFek='; connect-src 'self'; base-uri 'none'; form-action 'none'"
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1" /><title>EuroLeague Fantasy Dashboard</title>
+        <style>
+            * {
+    box-sizing: border-box;
+}
+body {
+    min-width: 830px;
+    margin: 0;
+    background: #f2f4f7;
+    color: #182639;
+    font:
+        14px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+:root {
+    --gutter: max(3.4vw, calc((100vw - 1280px) / 2));
+    --line: #e4e8ee;
+    --muted: #58687b;
+}
+header,
+nav,
+.brand,
+.row,
+.line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+header,
+nav {
+    padding: 0 var(--gutter);
+    background: #182639;
+    color: white;
+}
+header,
+.line {
+    justify-content: space-between;
+}
+header {
+    height: 76px;
+}
+.brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+#season,
+#asof {
+    font-size: 12px;
+    color: #cbd6e6;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+button,
+input,
+select {
+    font: inherit;
+    border: 1px solid #cdd4de;
+    border-radius: 8px;
+    padding: 8px 14px;
+    background: white;
+    color: inherit;
+}
+button,
+select {
+    cursor: pointer;
+}
+button {
+    font-weight: 600;
+}
+button:hover {
+    filter: brightness(0.93);
+}
+#refresh {
+    background: #34465e;
+    border-color: #52657f;
+}
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    gap: 26px;
+}
+nav button {
+    background: none;
+    border: 0;
+    padding: 9px 0 12px;
+    border-radius: 0;
+    color: #bdc8d9;
+    border-bottom: 3px solid transparent;
+}
+nav button[aria-pressed="true"] {
+    color: white;
+    border-color: #ff7c43;
+}
+main {
+    padding: 26px var(--gutter) 40px;
+}
+h1,
+h2,
+p {
+    margin: 0;
+}
+h1 {
+    font-size: 24px;
+    letter-spacing: -0.7px;
+}
+h2 {
+    font-size: 17px;
+    letter-spacing: -0.25px;
+}
+p {
+    margin-top: 6px;
+    font-size: 13px;
+}
+.muted,
+.label,
+th {
+    color: var(--muted);
+    font-size: 13px;
+}
+.label,
+th {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    font-size: 11px;
+}
+.metrics,
+.columns {
+    display: grid;
+    gap: 16px;
+    margin-top: 18px;
+    align-items: start;
+}
+.metrics {
+    grid-template-columns: repeat(4, 1fr);
+}
+.columns {
+    grid-template-columns: minmax(0, 2fr) minmax(266px, 1fr);
+}
+.metric,
+.panel,
+.banner {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    padding: 20px;
+}
+.metric strong {
+    display: block;
+    font-size: clamp(18px, 2.1vw, 27px);
+    margin: 6px 0 1px;
+    letter-spacing: -0.6px;
+}
+.banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.banner h1 {
+    font-size: 19px;
+}
+.banner h1:before {
+    content: "";
+    background: currentColor;
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+.good,
+.changed {
+    background: #e0f4e9;
+    color: #126245;
+    border-color: #b8e5d3;
+}
+.warn,
+.running {
+    background: #fff0d8;
+    color: #8e5000;
+    border-color: #fad49d;
+}
+.bad,
+.expired,
+.failed,
+.interrupted {
+    background: #ffe9e8;
+    color: #a12826;
+    border-color: #ffcbc8;
+}
+.unchanged {
+    background: #eef2f7;
+    color: #45556d;
+}
+.line {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+.errors {
+    margin-top: 22px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    text-align: left;
+    font-size: 13px;
+}
+td,
+th {
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+}
+tr:last-child td {
+    border: 0;
+}
+tbody tr:hover {
+    background: #f7f9fc;
+}
+.badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+    display: inline-block;
+}
+.empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+}
+@media (max-width: 970px) {
+    .metric,
+    .panel {
+        padding: 14px;
+    }
+    td,
+    th {
+        font-size: 12px;
+    }
+    .label,
+    th {
+        font-size: 10px;
+    }
+    .metrics,
+    .columns {
+        gap: 10px;
+    }
+}
+.block {
+    margin-top: 18px;
+}
+.chart-scroll {
+    overflow-x: auto;
+}
+.plot {
+    height: 185px;
+    display: flex;
+    position: relative;
+    margin: 18px 0 68px 36px;
+}
+.guide {
+    position: absolute;
+    width: 100%;
+    border-bottom: 1px solid #ced6df;
+    text-indent: -34px;
+    line-height: 0;
+    color: #677688;
+    font-size: 12px;
+}
+.guide.goal {
+    color: #117952;
+    font-weight: 700;
+    border-color: #37a37a;
+}
+.col {
+    flex: 1;
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.bar {
+    width: 65%;
+    max-width: 40px;
+    background: #ef7641;
+    position: absolute;
+    border-radius: 4px 4px 0 0;
+    min-height: 1px;
+}
+.bar.hit {
+    background: #16865f;
+}
+.bar.gap {
+    background: #b8c4d6;
+}
+.col:hover {
+    background: #1826390a;
+}
+.tick {
+    position: absolute;
+    top: calc(100% + 6px);
+    font-weight: 650;
+    text-align: center;
+    white-space: nowrap;
+    color: #58687b;
+    font-size: 11px;
+}
+.day {
+    display: block;
+    font-weight: 400;
+    color: #58687b;
+}
+.filters {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 0.7fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+}
+.filters > * {
+    min-width: 0;
+}
+.panel .row {
+    margin-top: 14px;
+    gap: 8px;
+}
+.panel .row b {
+    margin-right: auto;
+    font-size: 13px;
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.records {
+    table-layout: fixed;
+}
+.records td {
+    overflow-wrap: anywhere;
+}
+.records .muted {
+    font-size: 12px;
+}
+.records th:nth-child(1) {
+    width: 12%;
+}
+.records th:nth-child(2) {
+    width: 23%;
+}
+.records th:nth-child(3) {
+    width: 12%;
+}
+.records th:nth-child(4),
+.records th:nth-child(5) {
+    width: 9%;
+}
+.records th:nth-child(6) {
+    width: 18%;
+}
+.link {
+    border: none;
+    background: transparent;
+    color: #166094;
+    font-weight: 650;
+    padding: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.link:hover {
+    text-decoration: underline;
+    color: #0d4065;
+}
+.trail,
+.choices {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.trail {
+    font-size: 13px;
+    font-weight: 600;
+}
+.choices {
+    margin: 16px 0 0;
+    gap: 4px;
+    width: fit-content;
+    border-radius: 10px;
+    background: #f2f4f7;
+    padding: 4px;
+}
+.choice {
+    background: transparent;
+    border: 0;
+    font-size: 13px;
+    padding: 7px 12px;
+    color: var(--muted);
+}
+.choice[aria-pressed="true"] {
+    background: #203650;
+    color: #fff;
+}
+.bar-value {
+    position: absolute;
+    color: #203650;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+.player-chart .bar:not(.gap) {
+    background: #247da0;
+}
+.player-chart .col.selected .bar:not(.gap) {
+    background: #ef7641;
+}
+.selected {
+    background: #fff4e9;
+}
+.chart-scroll {
+    position: relative;
+}
+button.col {
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+    border-radius: 6px;
+    align-items: stretch;
+}
+button.col.selected {
+    background: #fff4e9;
+}
+button.col:hover,
+button.col:focus-visible {
+    background: #e8eff8;
+    filter: none;
+    outline-offset: -2px;
+}
+.col:hover .tick,
+.col:hover .day {
+    color: #12588f;
+}
+.club-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+.club-card {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    font-weight: 400;
+    border-color: var(--line);
+    padding: 15px;
+    background: #fbfcfe;
+    gap: 4px;
+    overflow-wrap: anywhere;
+}
+.club-card:hover {
+    filter: none;
+    background: #f3f8ff;
+    border-color: #6993b9;
+}
+.club-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    font-size: 16px;
+    color: #165a8b;
+}
+.arrow {
+    font-size: 24px;
+    line-height: 1;
+}
+.match {
+    font-weight: 600;
+}
+.leader {
+    color: #0c654c;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.player-chart .plot {
+    height: 155px;
+}
+.season-picker {
+    margin-left: auto;
+    margin-bottom: 6px;
+    padding: 5px 12px;
+    background: #32465e;
+    border-color: #52657f;
+    font-size: 13px;
+    color: white;
+}
+.archive-note {
+    margin-bottom: 15px;
+    padding: 10px 14px;
+    background: #e4edf7;
+    color: #264964;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.tick .day {
+    white-space: pre;
+    line-height: 1.3;
+}
+.history-controls {
+    display: flex;
+    gap: 5px;
+    margin: 0 0 6px auto;
+}
+nav .history-button {
+    font-size: 13px;
+    border: 1px solid #52657f;
+    border-radius: 7px;
+    padding: 5px 11px;
+    color: white;
+}
+nav .history-button:enabled:hover {
+    background: #34465e;
+}
+nav .season-picker {
+    margin-left: 0;
+}
+.club-history tbody tr:hover {
+    background: #f3f7fc;
+}
+button.col.season-start {
+    box-shadow: inset 2px 0 #bccada;
+}
+
+/* Web comparison */
+.compare-layout {
+    display: grid;
+    grid-template-columns: clamp(244px, 25%, 324px) minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+    align-items: start;
+}
+.compare-layout .panel {
+    min-width: 0;
+}
+.compare-layout input {
+    width: 100%;
+    margin: 16px 0 4px;
+}
+.line > .choices {
+    margin: 0;
+}
+.compare-list {
+    overflow: auto;
+    max-height: min(59vh, 670px);
+    padding: 3px;
+}
+.compare-option {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    gap: 10px;
+    padding: 10px 6px;
+    border: none;
+    overflow-wrap: anywhere;
+}
+.compare-option small {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+}
+.compare-option[aria-pressed="true"] {
+    background: #f2f6fb;
+}
+.compare-mark {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    background: #e8eef4;
+    color: #546881;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+}
+.compare-option[aria-pressed="true"] .compare-mark {
+    color: white;
+}
+.compare-legend,
+.compare-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    align-items: center;
+}
+.compare-chip {
+    font-size: 13px;
+    padding: 5px 9px;
+    border-left-width: 6px;
+}
+.comparison-plot {
+    display: block;
+    cursor: crosshair;
+}
+.comparison-plot text:where(:not(.bar-dnp, .bar-missing)) {
+    font-size: 13px;
+    fill: #566982;
+}
+.compare-readout {
+    font-size: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f2f6fb;
+    margin: 4px 0 12px;
+}
+.compare-readout span {
+    padding-left: 6px;
+    border-left: 3px solid;
+}
+.compare-values {
+    padding-top: 10px;
+    overflow: auto;
+}
+.compare-values summary {
+    cursor: pointer;
+    color: #166094;
+    font-weight: 600;
+}
+.compare-values table {
+    min-width: 100%;
+    width: max-content;
+}
+@media (max-width: 970px) {
+    nav {
+        gap: 15px;
+    }
+    nav .history-button {
+        padding: 5px 7px;
+    }
+    .compare-layout .choice {
+        padding: 7px 9px;
+    }
+}
+.compare-window {
+    display: flex;
+    min-width: 0;
+}
+.comparison-axis {
+    flex: none;
+}
+.compare-scroll {
+    flex: 1;
+    min-width: 0;
+    overscroll-behavior-x: contain;
+}
+.comparison-axis text,
+.comparison-plot .compare-day {
+    fill: #58687b;
+    font-size: 11px;
+}
+.compare-jumps {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 14px;
+}
+.compare-jumps button {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+.jump-season + .jump-rounds {
+    margin-left: auto;
+}
+.jump-season[aria-pressed="true"] {
+    background: #e8eff9;
+    border-color: #a5bbd6;
+    color: #174e89;
+}
+
+.compare-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+.compare-toolbar .choices {
+    margin: 0;
+}
+.comparison-plot .bar-dnp,
+.comparison-plot .bar-missing {
+    font-weight: 700;
+}
+.bar-key {
+    white-space: pre-wrap;
+    font-weight: 600;
+}
+
+.compare-layout .position-picker {
+    width: 100%;
+    margin: 6px 0 0;
+}
+
+.compare-bar {
+    fill-opacity: 0.56;
+}
+.round-trend {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    color: #9d3e17;
+    z-index: 1;
+}
+.player-chart .round-trend {
+    color: #134764;
+}
+.plot {
+    isolation: isolate;
+}
+.bar-value {
+    z-index: 2;
+    background: white;
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
+.snapshot {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    background: #e4ebf5;
+    padding: 10px var(--gutter);
+    color: #304866;
+}
+.open-key {
+    border: 0;
+    white-space: nowrap;
+    background: #184fa5;
+    color: white;
+}
+@media (max-width: 900px) {
+    body {
+        min-width: 0;
+    }
+    header,
+    nav,
+    .row,
+    .line,
+    .choices,
+    .brand {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    header {
+        height: auto;
+        padding-block: 14px;
+    }
+    nav {
+        position: static;
+        gap: 12px;
+        padding-bottom: 8px;
+    }
+    nav .season-picker {
+        margin-left: 0;
+    }
+    .brand {
+        font-size: 17px;
+    }
+    main {
+        padding-top: 16px;
+    }
+    h1 {
+        font-size: 20px;
+    }
+    .snapshot {
+        font-size: 12px;
+    }
+    .compare-layout,
+    .columns,
+    .club-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .metrics,
+    .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .metric,
+    .panel {
+        min-width: 0;
+        padding: 12px;
+        overflow: auto;
+    }
+    .compare-list {
+        max-height: 170px;
+    }
+    .compare-layout .panel:first-child {
+        order: 2;
+    }
+    .compare-layout .panel {
+        max-width: 100%;
+    }
+    .compare-toolbar,
+    .compare-jumps {
+        flex-wrap: wrap;
+    }
+    .compare-layout .choice,
+    button,
+    input,
+    select {
+        padding: 7px 9px;
+    }
+    table {
+        min-width: 540px;
+    }
+}
+
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="brand">
+                <svg
+                    width="36"
+                    height="36"
+                    viewBox="0 0 40 40"
+                    aria-hidden="true"
+                >
+                    <circle cx="20" cy="20" r="19" fill="#ff7c43" />
+                    <g
+                        stroke="#182639"
+                        stroke-width="2.3"
+                        transform="rotate(-32 20 20)"
+                        fill="none"
+                    >
+                        <path
+                            d="M20 0V40 M0 20H40 M5 6Q19 20 5 34 M35 6Q21 20 35 34"
+                        />
+                    </g>
+                </svg>
+                EuroLeague Fantasy <span id="season"></span>
+            </div>
+            <div class="row">
+                <span id="asof"></span
+                ><button id="refresh" disabled>↻ Refresh</button>
+            </div>
+        </header>
+        <nav aria-label="Dashboard"></nav>
+        <main><p>Opening dashboard…</p></main>
+        <script>/* global document, window */
+const $ = selector => document.querySelector(selector);
+function el(tag, className = "", value) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (value != null) node.textContent = value;
+    return node;
+}
+const date = ms =>
+    ms == null
+        ? "—"
+        : new Date(ms).toLocaleString("en-GB", {
+              day: "numeric",
+              year: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit"
+          });
+function panel(title, sub) {
+    const node = el("section", "panel");
+    node.append(el("h2", "", title));
+    if (sub) node.append(el("p", "muted", sub));
+    return node;
+}
+function metrics(items) {
+    const grid = el("div", "metrics");
+    for (const [name, value, hint] of items) {
+        const item = el("div", "metric");
+        item.append(
+            el("div", "label", name),
+            el("strong", "", value ?? "—"),
+            el("div", "muted", hint)
+        );
+        grid.append(item);
+    }
+    return grid;
+}
+function table(headers, rows) {
+    const t = el("table"),
+        head = t.createTHead().insertRow(),
+        body = t.createTBody();
+    const hideCredits = data.expectedClubs && headers.includes("Credits");
+    for (const name of headers)
+        if (!hideCredits || name !== "Credits") head.append(el("th", "", name));
+    for (const values of rows) {
+        const row = body.insertRow();
+        values.forEach((value, i) => {
+            if (!hideCredits || headers[i] !== "Credits")
+                row.insertCell().append(value ?? "—");
+        });
+    }
+    return t;
+}
+function collector({ collector: c, job }) {
+    const latest = c.recent[0];
+    const state = latest?.result;
+    const [title, detail, tone] =
+        state === "expired"
+            ? [
+                  "Session expired",
+                  "Renew your Fantasy session and resume collection.",
+                  "bad"
+              ]
+            : c.missing
+              ? [
+                    "No database",
+                    "Run the first sync to create local history.",
+                    "warn"
+                ]
+              : !job.manual && !job.loaded
+                ? [
+                      "Scheduler unavailable",
+                      "Check that the collector is installed and loaded.",
+                      "bad"
+                  ]
+                : state === "running"
+                  ? [
+                        "Collecting",
+                        "Refresh to check whether the read has finished.",
+                        "warn"
+                    ]
+                  : ["failed", "interrupted"].includes(state)
+                    ? [
+                          "Last read " + state,
+                          "Check recent attempts for the last successful read.",
+                          "bad"
+                      ]
+                    : job.manual
+                      ? [
+                            "Local history",
+                            "Run npm run sync to collect data, then choose Refresh.",
+                            "good"
+                        ]
+                      : c.pending
+                        ? [
+                              c.missed
+                                  ? "Collection overdue"
+                                  : "Collection due",
+                              "The collector checks again while your Mac is awake and online.",
+                              "warn"
+                          ]
+                        : [
+                              "Up to date",
+                              "The latest collection window is covered.",
+                              "good"
+                          ];
+    const banner = el("div", "banner " + tone);
+    banner.append(el("h1", "", title), el("div", "", detail));
+    const layout = el("div", "columns");
+    const recent = panel(
+        "Collection attempts",
+        "Each row represents one sync. Retries within a sync share a row."
+    );
+    const labels = {
+        unchanged: "Unchanged",
+        changed: "Changed",
+        running: "In progress",
+        failed: "Failed",
+        expired: "Session expired",
+        interrupted: "Interrupted"
+    };
+    if (c.recent.length)
+        recent.append(
+            table(
+                ["Started", "Finished", "Round", "Result"],
+                c.recent.map(a => [
+                    date(a.started),
+                    date(a.finished),
+                    a.round,
+                    el(
+                        "span",
+                        "badge " + a.result,
+                        labels[a.result] ?? "Unknown"
+                    )
+                ])
+            )
+        );
+    else recent.append(el("p", "empty", "No attempts recorded."));
+    const side = panel(job.manual ? "Local collection" : "Mac scheduler");
+    if (job.manual) {
+        side.append(
+            el(
+                "p",
+                "muted",
+                "This computer reads its own local history. The automatic collector runs on macOS only."
+            )
+        );
+    } else {
+        const items = [
+            ["Launch agent", job.loaded ? "Loaded" : "Unavailable"],
+            ["Checks since load", job.runs ?? "—"],
+            job.signal
+                ? ["Last signal", job.signal]
+                : ["Last exit code", job.exit ?? "—"],
+            [
+                "Local schedule",
+                c.hours
+                    .map(h => String(h).padStart(2, "0") + ":00")
+                    .join("  ·  ")
+            ],
+            ["Next slot", date(c.next)],
+            ["Catch-up", c.pending ? "Pending" : "None"]
+        ];
+        for (const [name, value] of items) {
+            const line = el("div", "line");
+            line.append(el("span", "muted", name), el("b", "", value));
+            side.append(line);
+        }
+        side.append(
+            el(
+                "p",
+                "muted",
+                "A scheduler check can skip the API when offline or already covered."
+            )
+        );
+    }
+    side.append(el("h2", "errors", "Recent errors"));
+    if (!c.errors.length) side.append(el("p", "muted", "No errors recorded."));
+    for (const a of c.errors)
+        side.append(el("p", "", date(a.started) + " · " + labels[a.result]));
+    layout.append(recent, side);
+    $("main").append(
+        banner,
+        metrics([
+            [
+                "Last attempt",
+                date(latest?.started),
+                labels[state] ?? "No attempts"
+            ],
+            ["Last success", date(c.lastGood), "Local time"],
+            ["Successful reads", c.reads, "Season to date"],
+            ["Snapshots", c.changes, "Distinct observations"]
+        ]),
+        layout
+    );
+}
+const fixed = value => (value == null ? "—" : value.toFixed(2));
+const signed = value =>
+    value == null ? "—" : (value > 0 ? "+" : "") + fixed(value);
+const shortDate = ms =>
+    ms == null
+        ? "—"
+        : new Date(ms).toLocaleDateString("en-GB", {
+              day: "numeric",
+              year: "numeric",
+              month: "short"
+          });
+function firstGame(round, report = data) {
+    const tips = (report.fixtures ?? [])
+        .filter(g => g.round === round)
+        .map(g => g.tip)
+        .filter(Number.isFinite);
+    return tips.length ? Math.min(...tips) : null;
+}
+function roundPlot(items, levels, goal) {
+    const values = items.flatMap(p => (p.value == null ? [] : [p.value]));
+    const high = Math.max(1, ...levels, ...values) * 1.22;
+    const low = Math.min(0, ...values) * 1.22;
+    const y = value => (100 * (value - low)) / (high - low);
+    const scroll = el("div", "chart-scroll");
+    const plot = el("div", "plot");
+    plot.style.minWidth = items.length * 50 + "px";
+    for (const level of levels) {
+        const guide = el(
+            "div",
+            "guide" + (level === goal ? " goal" : ""),
+            level
+        );
+        guide.style.bottom = y(level) + "%";
+        plot.append(guide);
+    }
+    items.forEach(({ value, tip, hint, round, season }, i) => {
+        const number = round ?? i + 1;
+        const col = action("", () => openRound(number, season), "col");
+        if (season && number === 1) col.classList.add("season-start");
+        const bar = el(
+            "div",
+            "bar" + (value == null ? " gap" : value >= goal ? " hit" : "")
+        );
+        col.title = [
+            (season ? yearLabel(season) + " · " : "") + "Round " + number,
+            tip == null ? "Date unavailable" : date(tip),
+            hint
+        ].join(" · ");
+        col.setAttribute("aria-label", col.title);
+        bar.style.bottom = y(Math.min(0, value ?? 0)) + "%";
+        bar.style.height =
+            value == null ? "4px" : Math.abs(y(value) - y(0)) + "%";
+        const tick = el("span", "tick", "R" + number);
+        tick.append(
+            el("span", "day", shortDate(tip).replace(/ (\d{4})$/, "\n$1"))
+        );
+        if (goal === undefined) {
+            const label = el(
+                "span",
+                "bar-value",
+                value == null ? "—" : Number(value.toFixed(1))
+            );
+            label.style.bottom = y(Math.max(0, value ?? 0)) + "%";
+            col.append(label);
+        }
+        col.append(bar, tick);
+        plot.append(col);
+    });
+    window.addRoundTrend?.(plot, items, y);
+    scroll.append(plot);
+    return scroll;
+}
+
+function season({ scores: s }) {
+    if (data.expectedClubs) return pastOverview();
+    $("main").append(
+        el("h1", "", "Season progress"),
+        el(
+            "p",
+            "muted",
+            "Confirmed results only. The offline view uses the schedule verified at confirmation and excludes simulations."
+        )
+    );
+    const rounds = Array.from({ length: s.latest }, (_, i) =>
+        s.rows.find(r => r.round === i + 1)
+    );
+    $("main").append(
+        metrics([
+            ["180+ rounds", s.hits + " / " + s.confirmed, "Confirmed rounds"],
+            ["Average points", fixed(s.meanPoints), "Season to date"],
+            ["Below 150", s.below150, "Confirmed rounds"],
+            [
+                "Latest credits",
+                fixed(s.latestCredits),
+                signed(s.confirmedCreditChange) + " across confirmed rounds"
+            ]
+        ])
+    );
+    const chart = panel(
+        "Points by round",
+        "Select a round to explore clubs and players. Dates mark the first recorded game. Green bars reached 180. Gaps are unconfirmed rounds."
+    );
+    chart.classList.add("block");
+    $("main").append(chart);
+    if (!s.latest) {
+        chart.append(el("p", "empty", "No local rounds yet."));
+        return;
+    }
+    chart.append(
+        roundPlot(
+            rounds.map((r, i) => ({
+                value: r?.points,
+                tip: firstGame(i + 1),
+                hint: r
+                    ? fixed(r.points) + " pts · " + fixed(r.after) + " credits"
+                    : "Incomplete or unconfirmed"
+            })),
+            [0, 90, 180],
+            180
+        )
+    );
+    const timeline = chart.querySelector(".chart-scroll");
+    timeline.scrollLeft = timeline.scrollWidth;
+    const history = panel(
+        "Round history",
+        "Gap compares opening credits with the previous round’s closing balance. The total change above excludes gaps."
+    );
+    history.classList.add("block");
+    history.append(
+        table(
+            [
+                "Round",
+                "First game",
+                "Points",
+                "Opening",
+                "Gap",
+                "Closing",
+                "Change",
+                "Verified"
+            ],
+            rounds
+                .map((r, i) => [
+                    roundLink(i + 1),
+                    shortDate(firstGame(i + 1)),
+                    r
+                        ? el(
+                              "b",
+                              r.points >= 180 ? "badge changed" : "",
+                              fixed(r.points)
+                          )
+                        : "Incomplete / unconfirmed",
+                    fixed(r?.before),
+                    r && rounds[i - 1]
+                        ? signed(
+                              Math.round(
+                                  (r.before - rounds[i - 1].after) * 100
+                              ) / 100
+                          )
+                        : "—",
+                    fixed(r?.after),
+                    signed(r?.change),
+                    date(r?.verified)
+                ])
+                .reverse()
+        )
+    );
+    $("main").append(history);
+}
+let pages = [];
+function action(text, click, style = "link") {
+    const button = el("button", style, text);
+    button.onclick = click;
+    return button;
+}
+// Only history indexes go into browser state. Keep searches, names and report
+// contents in this window. The native app uses the same stack without URLs.
+const reports = new Map();
+const visits = [];
+let comparison = { kind: "Players", all: false };
+function comparingAll() {
+    return current === "Compare" ? comparison.all : pages.at(-1)?.all === true;
+}
+let position = 0;
+let pending;
+function remember() {
+    visits[position] = {
+        current,
+        season: data.season,
+        pages: pages.map(p => ({ ...p })),
+        search: { ...search },
+        comparison: structuredClone(comparison),
+        scroll: window.scrollY,
+        left: $(".chart-scroll")?.scrollLeft ?? 0
+    };
+}
+function visit(change, scroll = 0, left) {
+    remember();
+    change();
+    visits.length = ++position + 1;
+    window.recordVisit?.(position);
+    draw();
+    scrollPage(scroll, left);
+}
+function scrollPage(scroll, left) {
+    window.scrollTo(0, scroll);
+    const chart = $(".chart-scroll");
+    if (chart && left != null) chart.scrollLeft = left;
+}
+function restoreVisit(index) {
+    if (index === position || !visits[index]) return;
+    const target = visits[index];
+    if (!reports.has(target.season)) return;
+    if ($("#refresh").disabled) pending = { cancelled: true };
+    remember();
+    position = index;
+    current = target.current;
+    pages = target.pages.map(p => ({ ...p }));
+    data = reports.get(target.season);
+    Object.assign(search, target.search);
+    comparison = structuredClone(target.comparison);
+    draw();
+    scrollPage(target.scroll, target.left);
+}
+window.restoreVisit = restoreVisit;
+function move(delta) {
+    if (window.recordVisit) window.history.go(delta);
+    else restoreVisit(position + delta);
+}
+function editions() {
+    return [data.currentSeason, ...data.archives]
+        .map(code => reports.get(code))
+        .filter(Boolean);
+}
+function compare(page) {
+    if (comparingAll() || (current !== "Compare" && !page?.identity)) return;
+    const select = () =>
+        visit(() => {
+            data = reports.get(data.season);
+            if (current === "Compare") comparison.all = true;
+            else pages[pages.length - 1] = { ...page, all: true };
+        });
+    const available = editions();
+    if (
+        available.length === data.archives.length + 1 &&
+        available.every(report => report.now === data.now)
+    )
+        select();
+    else {
+        pending = { code: "all", select };
+        window.switchSeason("all");
+    }
+}
+function openEdition(code, steps) {
+    visit(() => {
+        data = reports.get(code);
+        comparison.all = false;
+        pages = steps.map(step => ({ ...step, scroll: 0, left: 0 }));
+        Object.assign(search, { club: "", round: "", position: "", page: 0 });
+    });
+}
+function chooseSeason(code) {
+    const page = pages.at(-1);
+    if (code === "all") return compare(page);
+    if (page?.all && page.identity && reports.has(code)) {
+        const report = reports.get(code);
+        if (page.kind === "profile") {
+            const row = report.players.find(r => r.career === page.identity);
+            if (row)
+                return openEdition(code, [
+                    {
+                        ...page,
+                        all: false,
+                        key: row.profile,
+                        label: row.name,
+                        round: row.round
+                    }
+                ]);
+        } else {
+            const game = clubGames(report, page.identity)[0];
+            if (game) return openClub(game);
+        }
+        return openEdition(code, []);
+    }
+    if (code === data.season && !comparingAll()) return;
+    const select = () => openEdition(code, []);
+    if (reports.has(code)) select();
+    else {
+        pending = { code, select };
+        window.switchSeason(code === data.currentSeason ? "" : code);
+    }
+}
+function openPage(page) {
+    const existing = pages.findIndex(
+        p =>
+            p.kind === page.kind && p.round === page.round && p.key === page.key
+    );
+    visit(() => {
+        if (existing >= 0) pages = pages.slice(0, existing + 1);
+        else
+            pages.push({
+                ...page,
+                scroll: window.scrollY,
+                left: $(".chart-scroll")?.scrollLeft ?? 0
+            });
+    });
+}
+function playerLink(r) {
+    const box = el("div");
+    box.append(
+        action(
+            r.name,
+            () =>
+                openPage({
+                    kind: "profile",
+                    label: r.name,
+                    key: r.profile,
+                    round: r.round,
+                    metric: "points"
+                }),
+            "link player-link"
+        ),
+        el("div", "muted", [r.position, r.club].filter(Boolean).join(" · "))
+    );
+    return box;
+}
+const views = { Collector: collector, Season: season, Players: players };
+let current = "Collector",
+    data;
+function freshness(report) {
+    if (report.mode === "sample") return "Illustrative data";
+    return (
+        (report.mode === "snapshot" ? "Collected " : "Refreshed ") +
+        date(report.now)
+    );
+}
+function draw() {
+    if (!$("#refresh").disabled) $("#asof").textContent = freshness(data);
+    $("main").replaceChildren();
+    $("nav").replaceChildren();
+    for (const name of Object.keys(views)) {
+        const tab = el("button", "", name);
+        tab.setAttribute("aria-pressed", String(name === current));
+        tab.onclick = () => {
+            if (current === name && !pages.length) return;
+            visit(() => {
+                pages = [];
+                current = name;
+                comparison.all = false;
+            });
+        };
+        $("nav").append(tab);
+    }
+    const controls = el("div", "history-controls");
+    const back = action("← Back", () => move(-1), "history-button");
+    const forward = action("Forward →", () => move(1), "history-button");
+    back.disabled = position === 0;
+    forward.disabled = position + 1 >= visits.length;
+    controls.append(back, forward);
+    $("nav").append(controls);
+    const page = pages.at(-1);
+    if (page && !page.all && window.recordVisit && data.archives?.length) {
+        if (page.kind === "profile")
+            page.identity = data.players.find(
+                r => r.profile === page.key
+            )?.career;
+        if (page.kind === "club") {
+            const codes = new Set(
+                data.players
+                    .filter(r => r.club === page.label && r.clubCode)
+                    .map(r => r.clubCode)
+            );
+            page.identity = page.key.startsWith("quote/")
+                ? codes.size === 1
+                    ? [...codes][0]
+                    : null
+                : page.key;
+        }
+    }
+    const active = comparingAll()
+        ? "All seasons"
+        : current === "Collector"
+          ? (data.currentSeason ?? data.season)
+          : data.season;
+    $("#season").textContent = active + "  ·  " + data.mode.toUpperCase();
+    if (current !== "Collector" && data.archives?.length) {
+        const filter = el("select", "season-picker");
+        filter.setAttribute("aria-label", "Season");
+        for (const code of [data.currentSeason, ...data.archives]) {
+            const item = el(
+                "option",
+                "",
+                yearLabel(code) +
+                    (code === data.currentSeason ? " · Current" : " · Archive")
+            );
+            item.value = code;
+            if (page?.all) {
+                const report = reports.get(code);
+                item.disabled =
+                    !report ||
+                    (page.kind === "profile"
+                        ? !report.players.some(r => r.career === page.identity)
+                        : !clubGames(report, page.identity).length);
+            }
+            filter.append(item);
+        }
+        if (
+            current === "Compare" ||
+            (window.recordVisit && ["profile", "club"].includes(page?.kind))
+        ) {
+            const enabled = current === "Compare" || Boolean(page?.identity);
+            const item = el(
+                "option",
+                "",
+                enabled
+                    ? "All seasons"
+                    : "All seasons · No unique official match"
+            );
+            item.value = "all";
+            item.disabled = !enabled;
+            filter.append(item);
+        }
+        filter.value = comparingAll() ? "all" : data.season;
+        filter.disabled = $("#refresh").disabled;
+        filter.onchange = () => chooseSeason(filter.value);
+        $("nav").append(filter);
+    }
+    if (page?.all) {
+        $("main").append(
+            el(
+                "div",
+                "archive-note",
+                "All seasons · Available records only. Historical Fantasy points are estimates from official box scores. Missing games are excluded from averages."
+            )
+        );
+    } else if (
+        current !== "Collector" &&
+        current !== "Compare" &&
+        data.expectedClubs
+    ) {
+        $("main").append(
+            el(
+                "div",
+                "archive-note",
+                data.mode === "sample"
+                    ? "Sample season · All names and results are fictional."
+                    : yearLabel(data.season) +
+                          " regular season · Official game logs. Fantasy points are estimates. Historical prices and personal results are unavailable."
+            )
+        );
+    }
+    if (!pages.length) {
+        views[current](data);
+        return;
+    }
+    const trail = el("div", "trail");
+    for (const [i, step] of pages.entries()) {
+        const name = i ? pages[i - 1].label : current;
+        trail.append(
+            action(name, () => {
+                visit(
+                    () => {
+                        pages = pages.slice(0, i);
+                    },
+                    step.scroll,
+                    step.left
+                );
+            }),
+            el("span", "muted", "›")
+        );
+    }
+    trail.append(el("span", "", page.label));
+    $("main").append(trail);
+    if (page.all && page.kind === "club") return clubHistory(page);
+    if (page.kind === "round") roundView(page);
+    else if (page.kind === "club") clubView(page);
+    else profileView(page);
+}
+window.beginRefresh = () => {
+    $("nav").inert = $("main").inert = true;
+    $("#refresh").disabled = true;
+    if ($(".season-picker")) $(".season-picker").disabled = true;
+    $("#asof").textContent = "Reading…";
+};
+if (window.webkit?.messageHandlers?.refresh) {
+    window.switchSeason = season => {
+        window.beginRefresh();
+        window.webkit.messageHandlers.refresh.postMessage(season);
+    };
+}
+window.refreshSeason = () =>
+    comparingAll() ? "all" : data?.expectedClubs ? data.season : "";
+$("#refresh").onclick = () => window.switchSeason(window.refreshSeason());
+window.render = report => {
+    $("nav").inert = $("main").inert = false;
+    $("#refresh").disabled = false;
+    const afterLoad = pending;
+    pending = undefined;
+    if (afterLoad?.cancelled) {
+        $("#asof").textContent = freshness(data);
+        draw();
+        return;
+    }
+    if (!report.failed) {
+        const combined = report.editions;
+        if (combined) {
+            for (const edition of combined)
+                reports.set(edition.season, edition);
+            delete report.editions;
+        }
+        reports.set(report.season, report);
+        if (combined && data && reports.has(data.season))
+            report = reports.get(data.season);
+        if (
+            afterLoad &&
+            afterLoad.code === (combined ? "all" : report.season)
+        ) {
+            $("#asof").textContent = freshness(report);
+            afterLoad.select();
+            return;
+        }
+    }
+    if (
+        data &&
+        !data.failed &&
+        !report.failed &&
+        (data.season !== report.season || data.mode !== report.mode)
+    ) {
+        pages = [];
+        Object.assign(search, { club: "", round: "", position: "", page: 0 });
+        window.scrollTo(0, 0);
+    }
+    if (!report.failed || !data) data = report;
+    $("#asof").textContent = report.failed ? "Read failed" : freshness(report);
+    if (report.failed) {
+        $("#season").textContent = "";
+        $("nav").replaceChildren();
+        $("main").replaceChildren(
+            panel(
+                report.browserError
+                    ? "Dashboard disconnected"
+                    : report.missingNode
+                      ? "Node installation moved"
+                      : "Local history unavailable",
+                report.browserError
+                    ? "Open the dashboard using the launcher on this computer and keep its terminal window open."
+                    : report.missingNode
+                      ? "Reinstall the dashboard from the checkout with the current Node version."
+                      : "Check the project location, Node installation and database version. Reinstall the dashboard if paths changed."
+            )
+        );
+        return;
+    }
+    draw();
+};
+
+const positionNames = {
+    G: "Guards",
+    F: "Forwards",
+    C: "Centers",
+    HC: "Head coaches"
+};
+function positionFilter(state, available, onChange) {
+    const field = el("select", "position-picker");
+    field.setAttribute("aria-label", "Position");
+    const roles = new Set(available.filter(Boolean));
+    if (!roles.has(state.position)) state.position = "";
+    for (const [key, name] of Object.entries({
+        "": "All positions",
+        ...positionNames
+    })) {
+        const option = el("option", "", key ? name + " (" + key + ")" : name);
+        option.value = key;
+        option.disabled = !!key && !roles.has(key);
+        field.append(option);
+    }
+    field.value = state.position;
+    field.disabled = !roles.size;
+    field.onchange = () => {
+        state.position = field.value;
+        onChange();
+    };
+    if (!roles.size)
+        field.title = "No Fantasy positions recorded for this season";
+    return field;
+}
+
+const search = { text: "", club: "", round: "", position: "", page: 0 };
+function players({ players: rows, scores }) {
+    $("main").append(
+        el("h1", "", "Player and coach history"),
+        el(
+            "p",
+            "muted",
+            data.expectedClubs
+                ? "Search by name, club or round. Positions are available where recorded."
+                : "Positions come from each round’s Fantasy market. Coach estimates use the club result and overtime."
+        )
+    );
+    const content = panel("Find a player or coach");
+    content.classList.add("block");
+    $("main").append(content);
+    if (!rows.length) {
+        content.append(el("p", "empty", "No local player records yet."));
+        return;
+    }
+    const filters = el("div", "filters"),
+        input = el("input"),
+        output = el("div"),
+        pager = el("div", "row");
+    input.type = "search";
+    input.placeholder = "Search by player or coach name";
+    input.setAttribute("aria-label", "Player or coach name");
+    input.value = search.text;
+    function update() {
+        search.page = 0;
+        results();
+    }
+    input.oninput = () => {
+        search.text = input.value;
+        update();
+    };
+    filters.append(input);
+    function select(key, label, items) {
+        const field = el("select");
+        field.setAttribute("aria-label", label);
+        for (const value of ["", ...items]) {
+            const option = el(
+                "option",
+                "",
+                value ? (key === "round" ? "Round " : "") + value : label
+            );
+            option.value = value;
+            field.append(option);
+        }
+        if (!items.includes(search[key])) search[key] = "";
+        field.value = search[key];
+        field.onchange = () => {
+            search[key] = field.value;
+            update();
+        };
+        filters.append(field);
+    }
+    select("club", "All clubs", [...new Set(rows.map(r => r.club))].sort());
+    select(
+        "round",
+        "All rounds",
+        Array.from({ length: scores.latest }, (_, i) =>
+            String(scores.latest - i)
+        )
+    );
+    filters.append(
+        positionFilter(
+            search,
+            rows.map(r => r.position),
+            update
+        )
+    );
+    content.append(
+        filters,
+        el(
+            "p",
+            "muted",
+            "DNP requires an explicit box-score entry. Unmatched quotes and box-only results stay separate when a player cannot be linked uniquely."
+        ),
+        el(
+            "p",
+            "muted",
+            "Minutes alerts compare the game with at least two appearances in the prior four rounds. These retrospective signals do not predict injury."
+        ),
+        pager,
+        output
+    );
+    const pageSize = 25;
+    const fold = value =>
+        value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+    function results() {
+        const query = fold(search.text);
+        const matches = rows.filter(
+            r =>
+                (!search.round || String(r.round) === search.round) &&
+                (!search.club || r.club === search.club) &&
+                (!search.position || search.position === r.position) &&
+                fold(r.name).includes(query)
+        );
+        search.page = Math.max(
+            0,
+            Math.min(Math.ceil(matches.length / pageSize) - 1, search.page)
+        );
+        const start = search.page * pageSize,
+            visible = matches.slice(start, start + pageSize);
+        const prev = el("button", "", "Previous"),
+            next = el("button", "", "Next");
+        prev.disabled = !start;
+        next.disabled = start + pageSize >= matches.length;
+        prev.onclick = () => {
+            search.page--;
+            results();
+        };
+        next.onclick = () => {
+            search.page++;
+            results();
+        };
+        pager.replaceChildren(
+            el(
+                "b",
+                "",
+                visible.length
+                    ? start +
+                          1 +
+                          "–" +
+                          (start + visible.length) +
+                          " of " +
+                          matches.length
+                    : "0 results"
+            ),
+            prev,
+            next
+        );
+        if (!visible.length) {
+            output.replaceChildren(
+                el(
+                    "p",
+                    "empty",
+                    "No matching records. Try another name, position, club or round."
+                )
+            );
+            return;
+        }
+        const records = table(
+            [
+                "Round",
+                "Player / Club",
+                "Status",
+                "Minutes",
+                "Points",
+                "Credits",
+                "Evidence"
+            ],
+            visible.map(r => {
+                const pair = (a, b) => {
+                    const group = el("div");
+                    group.append(el("b", "", a), el("div", "muted", b));
+                    return group;
+                };
+                const status = participation(r);
+                const time = playingTime(r.seconds);
+                const evidence = el("div");
+                if (r.flag) evidence.append(el("div", "badge warn", r.flag));
+                if (r.position === "HC")
+                    evidence.append(
+                        el(
+                            "div",
+                            "muted",
+                            r.points == null ? "Market only" : "Club result"
+                        )
+                    );
+                else if (r.review?.signal === "minutesDrop")
+                    evidence.append(
+                        pair(
+                            "Minutes down",
+                            r.review.mean.toFixed(1) +
+                                " min avg · " +
+                                r.review.count +
+                                " games"
+                        )
+                    );
+                else
+                    evidence.append(
+                        el(
+                            "div",
+                            "muted",
+                            {
+                                dnp: "Official DNP",
+                                insufficient: "Limited history",
+                                unverified: "Unknown minutes",
+                                noFlag: "No minutes alert"
+                            }[r.review?.signal] ?? "Unverified"
+                        )
+                    );
+                return [
+                    roundLink(r.round, r.tip),
+                    playerLink(r),
+                    el("span", r.status === "dnp" ? "badge warn" : "", status),
+                    time,
+                    fixed(r.points),
+                    r.price === null
+                        ? "Box only"
+                        : pair(
+                              fixed(r.price),
+                              (r.source === "archive"
+                                  ? "Archive"
+                                  : "Observed") +
+                                  " · " +
+                                  date(r.quoted)
+                          ),
+                    evidence
+                ];
+            })
+        );
+        records.className = "records";
+        output.replaceChildren(records);
+    }
+    results();
+}
+
+function participation(r) {
+    return (
+        { dnp: "DNP", played: "Played", unknown: "Unknown", coach: "Coach" }[
+            r.status
+        ] ?? r.status
+    );
+}
+function playingTime(seconds) {
+    return seconds == null
+        ? "—"
+        : Math.floor(seconds / 60) +
+              ":" +
+              String(seconds % 60).padStart(2, "0");
+}
+function average(numbers) {
+    const values = numbers.filter(Number.isFinite);
+    return values.length
+        ? values.reduce((a, b) => a + b, 0) / values.length
+        : null;
+}
+function profileView(page) {
+    const groups = page.all
+        ? editions().map(report => ({
+              report,
+              rows: report.players
+                  .filter(r => r.career === page.identity)
+                  .map(r => ({ ...r, season: report.season }))
+          }))
+        : [
+              {
+                  report: data,
+                  rows: data.players.filter(r => r.profile === page.key)
+              }
+          ];
+    const rows = groups.flatMap(g => g.rows);
+    if (!rows.length) {
+        $("main").append(
+            panel(
+                "Player unavailable",
+                "Choose the player again from the refreshed records."
+            )
+        );
+        return;
+    }
+    const latest = rows[0];
+    const coach = latest.position === "HC";
+    const played = rows.filter(r => r.status === (coach ? "coach" : "played"));
+    const scored = played.filter(r => r.points != null);
+    const seconds = average(played.map(r => r.seconds));
+    const clubs = [...new Set(rows.map(r => r.club))];
+    const quote = rows.find(r => r.price != null);
+    $("main").append(
+        el("h1", "", latest.name),
+        el(
+            "p",
+            "muted",
+            (latest.position ? latest.position + " · " : "") +
+                clubs.join(" · ") +
+                "  /  " +
+                (page.all ? "All seasons" : data.season)
+        ),
+        metrics([
+            [
+                "Fantasy average",
+                fixed(average(scored.map(r => r.points))),
+                scored.length + " scored games"
+            ],
+            coach
+                ? [
+                      "Wins",
+                      scored.filter(r => r.points > 0).length,
+                      "Club results"
+                  ]
+                : [
+                      "Avg minutes",
+                      playingTime(seconds == null ? null : Math.round(seconds)),
+                      "Per appearance"
+                  ],
+            coach
+                ? [
+                      "Losses",
+                      scored.filter(r => r.points < 0).length,
+                      "Club results"
+                  ]
+                : [
+                      "Played",
+                      played.length,
+                      rows.filter(r => r.status === "dnp").length +
+                          " confirmed DNP"
+                  ],
+            page.all || data.expectedClubs
+                ? [
+                      "Average PIR",
+                      fixed(average(played.map(r => r.pir))),
+                      "Per recorded rating"
+                  ]
+                : [
+                      "Latest quote",
+                      fixed(quote?.price),
+                      quote ? "Credits · R" + quote.round : "No market match"
+                  ]
+        ])
+    );
+    if (page.all) {
+        const summary = panel(
+            "Season comparison",
+            "Averages use recorded appearances. Select a season to open the player’s profile for that year."
+        );
+        summary.classList.add("block", "comparison");
+        summary.append(
+            table(
+                [
+                    "Season",
+                    "Club",
+                    "Played",
+                    "DNP",
+                    "Avg minutes",
+                    "Avg PIR",
+                    "Avg Fantasy"
+                ],
+                groups.map(({ report, rows }) => {
+                    const played = rows.filter(r => r.status === "played");
+                    const seconds = average(played.map(r => r.seconds));
+                    const code = report.season;
+                    if (!rows.length)
+                        return [
+                            yearLabel(code),
+                            "No linked records",
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ];
+                    return [
+                        action(yearLabel(code), () => chooseSeason(code)),
+                        [...new Set(rows.map(r => r.club))].join(" · "),
+                        played.length,
+                        rows.filter(r => r.status === "dnp").length,
+                        playingTime(
+                            seconds == null ? null : Math.round(seconds)
+                        ),
+                        fixed(average(played.map(r => r.pir))),
+                        fixed(average(played.map(r => r.points)))
+                    ];
+                })
+            )
+        );
+        $("main").append(summary);
+    }
+    const chart = panel(
+        "Performance by round",
+        "Select a round to see clubs. Dates use the player’s game or the first recorded game. A dash means missing or ambiguous data."
+    );
+    chart.classList.add("block", "player-chart");
+    const choices = el("div", "choices"),
+        body = el("div");
+    const metricsByKey = {
+        points: "Fantasy points",
+        minutes: "Minutes",
+        pir: "PIR",
+        price: "Credits"
+    };
+    if (coach) {
+        delete metricsByKey.minutes;
+        delete metricsByKey.pir;
+    }
+    if (page.all || data.expectedClubs) delete metricsByKey.price;
+    function show(key) {
+        page.metric = key;
+        choices.replaceChildren();
+        for (const [id, name] of Object.entries(metricsByKey)) {
+            const choice = action(name, () => show(id), "choice");
+            choice.setAttribute("aria-pressed", String(id === key));
+            choices.append(choice);
+        }
+        const items = groups
+            .filter(g => g.rows.length)
+            .reverse()
+            .flatMap(({ report, rows }) =>
+                Array.from({ length: report.scores.latest }, (_, i) => {
+                    const records = rows.filter(r => r.round === i + 1);
+                    const r = records.length === 1 ? records[0] : null;
+                    const value =
+                        key === "minutes"
+                            ? r?.seconds == null
+                                ? null
+                                : r.seconds / 60
+                            : r?.[key];
+                    const hint = r
+                        ? [
+                              participation(r),
+                              r.club,
+                              metricsByKey[key] +
+                                  " " +
+                                  (key === "minutes"
+                                      ? playingTime(r.seconds)
+                                      : fixed(value))
+                          ].join(" · ")
+                        : records.length
+                          ? "Multiple records"
+                          : "No record";
+                    return {
+                        value,
+                        tip: r?.tip ?? firstGame(i + 1, report),
+                        hint,
+                        round: i + 1,
+                        season: page.all ? report.season : undefined
+                    };
+                })
+            );
+        const top = Math.max(0, ...items.map(r => r.value ?? 0));
+        const marks =
+            top > 0
+                ? [0, Math.ceil(top / 10) * 5, Math.ceil(top / 10) * 10]
+                : [0];
+        const plot = roundPlot(items, marks);
+        plot.querySelectorAll(".col")[
+            items.findIndex(
+                item =>
+                    item.round === page.round &&
+                    (!page.all || item.season === data.season)
+            )
+        ]?.classList.add("selected");
+        body.replaceChildren(plot);
+        if (!items.some(r => r.value != null))
+            body.prepend(
+                el("p", "muted", "No recorded values for this metric.")
+            );
+        const selected = plot.querySelector(".selected");
+        if (selected)
+            plot.scrollLeft = selected.offsetLeft - plot.clientWidth / 2;
+    }
+    chart.append(choices, body);
+    $("main").append(chart);
+    show(metricsByKey[page.metric] ? page.metric : "points");
+    const history = panel(
+        "Game log",
+        coach
+            ? "Coach points are estimated from the club’s final margin and overtime."
+            : "Fantasy points include the applicable win bonus before lineup multipliers. DNP counts only explicit box-score entries."
+    );
+    history.classList.add("block");
+    const log = table(
+        [
+            ...(page.all ? ["Season"] : []),
+            "Round",
+            "Tip-off",
+            "Club",
+            "Opponent",
+            "Status",
+            ...(coach ? [] : ["Minutes", "PIR"]),
+            "Fantasy",
+            ...(page.all ? [] : ["Credits"])
+        ],
+        rows.map(r => [
+            ...(page.all ? [yearLabel(r.season)] : []),
+            roundLink(r.round, undefined, r.season),
+            date(r.tip),
+            r.club,
+            r.opponent,
+            participation(r),
+            ...(coach ? [] : [playingTime(r.seconds), r.pir]),
+            fixed(r.points),
+            ...(page.all ? [] : [fixed(r.price)])
+        ])
+    );
+    rows.forEach((r, i) => {
+        if (r.round === page.round && (!page.all || r.season === data.season))
+            log.tBodies[0].rows[i].classList.add("selected");
+    });
+    history.append(log);
+    $("main").append(history);
+}
+
+function openRound(round, season) {
+    const step = { kind: "round", label: "Round " + round, round };
+    if (season) openEdition(season, [step]);
+    else openPage(step);
+}
+function roundLink(round, tip, season) {
+    const link = action(
+        "R" + round,
+        () => openRound(round, season),
+        "link round-link"
+    );
+    if (tip !== undefined) link.append(el("span", "day", date(tip)));
+    return link;
+}
+function roundClubs(round) {
+    const clubs = new Map();
+    for (const fixture of data.fixtures ?? []) {
+        if (fixture.round !== round || fixture.teams?.length !== 2) continue;
+        fixture.teams.forEach((team, i) => {
+            const key = team.code;
+            const club = clubs.get(key) ?? {
+                key,
+                name: team.name,
+                games: [],
+                rows: []
+            };
+            club.games.push({
+                tip: fixture.tip,
+                home: i === 0,
+                opponent: fixture.teams[1 - i].name,
+                score: team.score,
+                against: fixture.teams[1 - i].score
+            });
+            clubs.set(key, club);
+        });
+    }
+    for (const r of data.players) {
+        if (r.round !== round) continue;
+        const matches = r.clubCode
+            ? []
+            : [...clubs.values()].filter(
+                  c => c.games.length && c.name === r.club
+              );
+        const key =
+            r.clubCode ??
+            (matches.length === 1 ? matches[0].key : "quote/" + r.club);
+        const club = clubs.get(key) ?? {
+            key,
+            name: r.club,
+            games: [],
+            rows: []
+        };
+        club.rows.push(r);
+        clubs.set(key, club);
+    }
+    return [...clubs.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+function matchLine(game) {
+    if (!Number.isFinite(game.score) || !Number.isFinite(game.against))
+        return "Score unavailable · " + game.opponent;
+    const result = game.score > game.against ? "W" : "L";
+    return (
+        result +
+        "  " +
+        game.score +
+        "–" +
+        game.against +
+        "  " +
+        (game.home ? "vs " : "at ") +
+        game.opponent
+    );
+}
+function roundView({ round, label }) {
+    const clubs = roundClubs(round);
+    const confirmed = data.scores.rows.find(r => r.round === round);
+    const games = (data.fixtures ?? []).filter(
+        g => g.round === round && g.teams?.length === 2
+    );
+    const dates = [
+        ...new Set(
+            games
+                .map(g => g.tip)
+                .filter(Number.isFinite)
+                .sort((a, b) => a - b)
+                .map(shortDate)
+        )
+    ];
+    $("main").append(
+        el("h1", "", label),
+        el(
+            "p",
+            "muted",
+            dates.length
+                ? dates.join("  ·  ") + "  /  Recorded games, local time"
+                : "No dated games recorded"
+        ),
+        metrics(
+            data.expectedClubs
+                ? [
+                      [
+                          "Game results",
+                          games.length + " / " + data.expectedClubs / 2,
+                          "Local box scores"
+                      ],
+                      ["Clubs", clubs.length, "With recorded games"],
+                      [
+                          "Appearances",
+                          clubs
+                              .flatMap(c => c.rows)
+                              .filter(r => r.status === "played").length,
+                          "Confirmed minutes"
+                      ],
+                      [
+                          "DNP",
+                          clubs
+                              .flatMap(c => c.rows)
+                              .filter(r => r.status === "dnp").length,
+                          "Explicit box entries"
+                      ]
+                  ]
+                : [
+                      [
+                          "Your score",
+                          fixed(confirmed?.points),
+                          confirmed ? "Confirmed" : "Unconfirmed"
+                      ],
+                      [
+                          "Credit change",
+                          signed(confirmed?.change),
+                          "Confirmed result only"
+                      ],
+                      ["Game results", games.length, "Local box scores"],
+                      ["Clubs", clubs.length, "Including market records"]
+                  ]
+        )
+    );
+    const list = panel(
+        "Clubs",
+        data.expectedClubs
+            ? "Choose a club to see recorded player results."
+            : "Choose a club to see its players. Results are shown from that club’s perspective. Clubs without a recorded game may have only market data."
+    );
+    list.classList.add("block", "club-list");
+    if (!clubs.length)
+        list.append(
+            el("p", "empty", "No local results or market data for this round.")
+        );
+    else {
+        const grid = el("div", "club-grid");
+        for (const c of clubs) {
+            const button = action(
+                "",
+                () =>
+                    openPage({
+                        kind: "club",
+                        round,
+                        key: c.key,
+                        label: c.name
+                    }),
+                "club-card"
+            );
+            const title = el("div", "club-title");
+            title.append(el("b", "", c.name), el("span", "arrow", "›"));
+            button.append(title);
+            if (!c.games.length)
+                button.append(el("div", "muted", "No box score"));
+            for (const game of c.games) {
+                button.append(
+                    el("div", "match", matchLine(game)),
+                    el("div", "muted", date(game.tip))
+                );
+            }
+            const played = c.rows.filter(r => r.status === "played");
+            const best = played
+                .filter(r => r.points != null)
+                .sort((a, b) => b.points - a.points)[0];
+            if (best)
+                button.append(
+                    el(
+                        "div",
+                        "leader",
+                        "Top Fantasy score · " +
+                            best.name +
+                            "  " +
+                            fixed(best.points)
+                    )
+                );
+            grid.append(button);
+        }
+        list.append(grid);
+    }
+    $("main").append(list);
+}
+function clubView({ round, key }) {
+    const club = roundClubs(round).find(c => c.key === key);
+    if (!club) {
+        $("main").append(
+            panel(
+                "Club unavailable",
+                "Return to the round to see the latest list of clubs."
+            )
+        );
+        return;
+    }
+    $("main").append(el("h1", "", club.name));
+    for (const game of club.games)
+        $("main").append(
+            el("p", "muted", date(game.tip) + "  ·  " + matchLine(game))
+        );
+    const box = club.rows.filter(r =>
+        ["played", "dnp", "unknown", "coach"].includes(r.status)
+    );
+    const quotes = club.rows.filter(r => !box.includes(r));
+    const list = panel(
+        "Round " + round + " · Player results",
+        "Select a name for the full season. Player scores use PIR and the win bonus. Coach scores use the club result."
+    );
+    list.classList.add("block", "club-results");
+    if (!box.length)
+        list.append(
+            el(
+                "p",
+                "empty",
+                "No official player results available for this club and round."
+            )
+        );
+    else {
+        box.sort(
+            (a, b) =>
+                (b.points ?? -Infinity) - (a.points ?? -Infinity) ||
+                a.name.localeCompare(b.name)
+        );
+        list.append(
+            table(
+                ["Player", "Status", "Minutes", "PIR", "Fantasy", "Credits"],
+                box.map(r => [
+                    playerLink(r),
+                    participation(r),
+                    playingTime(r.seconds),
+                    r.pir,
+                    fixed(r.points),
+                    fixed(r.price)
+                ])
+            )
+        );
+    }
+    $("main").append(list);
+    if (quotes.length) {
+        const other = panel(
+            "Market records without a linked result",
+            "An unmatched quote does not establish whether the player appeared."
+        );
+        other.classList.add("block");
+        other.append(
+            table(
+                ["Player", "Evidence", "Credits", "Quote date"],
+                quotes.map(r => [
+                    playerLink(r),
+                    r.flag ?? r.status,
+                    fixed(r.price),
+                    date(r.quoted)
+                ])
+            )
+        );
+        $("main").append(other);
+    }
+}
+
+function yearLabel(code) {
+    const year = Number(code.slice(1));
+    return Number.isInteger(year)
+        ? year + "–" + String(year + 1).slice(-2)
+        : code;
+}
+function pastOverview() {
+    const n = data.scores.latest;
+    const expected = data.expectedClubs / 2;
+    const games = data.fixtures;
+    const played = data.players.filter(p => p.status === "played");
+    const rounds = Array.from({ length: n }, (_, i) => {
+        const count = games.filter(g => g.round === i + 1).length;
+        const players = played.filter(p => p.round === i + 1);
+        const mean = average(players.map(p => p.pir));
+        return {
+            round: i + 1,
+            tip: firstGame(i + 1),
+            count,
+            played: players.length,
+            mean,
+            value: count === expected ? mean : null,
+            hint:
+                count +
+                " / " +
+                expected +
+                " games · " +
+                (count === expected
+                    ? fixed(mean) + " average PIR"
+                    : "Incomplete")
+        };
+    });
+    $("main").append(
+        el("h1", "", "Regular season " + yearLabel(data.season)),
+        metrics([
+            [
+                "Games",
+                games.length + " / " + n * expected,
+                "Verified box scores"
+            ],
+            [
+                "Full rounds",
+                rounds.filter(r => r.count === expected).length + " / " + n,
+                "All games recorded"
+            ],
+            [
+                "Players",
+                new Set(data.players.map(r => r.profile)).size,
+                "Official identities"
+            ],
+            ["Appearances", played.length, "Confirmed minutes"]
+        ])
+    );
+    const chart = panel(
+        "Average PIR by round",
+        "Select a round to explore clubs and players. The chart includes only full rounds and recorded ratings. Dates show the first local tip-off."
+    );
+    chart.classList.add("block");
+    chart.append(roundPlot(rounds, [0, 5, 10]));
+    const list = panel(
+        "Round coverage",
+        "Partial rounds remain available for inspection."
+    );
+    list.classList.add("block");
+    list.append(
+        table(
+            [
+                "Round",
+                "First game",
+                "Game results",
+                "Appearances",
+                "Average PIR"
+            ],
+            rounds.map(r => [
+                roundLink(r.round),
+                shortDate(r.tip),
+                r.count + " / " + expected,
+                r.count ? r.played : "—",
+                fixed(r.value)
+            ])
+        )
+    );
+    $("main").append(chart, list);
+}
+
+// Use the official code even if a club's display or sponsor name changed.
+function clubGames(report, code) {
+    const games = [];
+    for (const fixture of report.fixtures) {
+        const index = fixture.teams?.findIndex(t => t.code === code);
+        if (index !== 0 && index !== 1) continue;
+        const team = fixture.teams[index],
+            opponent = fixture.teams[1 - index];
+        if (!opponent) continue;
+        games.push({
+            season: report.season,
+            round: fixture.round,
+            tip: fixture.tip,
+            key: code,
+            name: team.name,
+            opponent: opponent.name,
+            home: index === 0,
+            score: team.score,
+            against: opponent.score
+        });
+    }
+    return games.sort((a, b) => b.tip - a.tip);
+}
+function openClub(game) {
+    const { season, round, key, name } = game;
+    openEdition(season, [
+        { kind: "round", round, label: "Round " + round },
+        { kind: "club", key, round, label: name }
+    ]);
+}
+function clubHistory(page) {
+    const groups = editions().map(report => ({
+        season: report.season,
+        games: clubGames(report, page.identity)
+    }));
+    const games = groups.flatMap(g => g.games);
+    function stats(games) {
+        const scored = games.filter(
+            g => Number.isFinite(g.score) && Number.isFinite(g.against)
+        );
+        const wins = scored.filter(g => g.score > g.against).length;
+        const losses = scored.filter(g => g.score < g.against).length;
+        return [
+            games.length,
+            scored.length ? wins + "–" + losses : "—",
+            fixed(average(scored.map(g => g.score))),
+            fixed(average(scored.map(g => g.against))),
+            signed(average(scored.map(g => g.score - g.against)))
+        ];
+    }
+    const summary = panel(
+        "Season comparison",
+        "Select a season for the latest recorded game. Averages use games with both scores."
+    );
+    summary.classList.add("block", "comparison");
+    summary.append(
+        table(
+            ["Season", "Games", "W–L", "Avg for", "Avg against", "Avg margin"],
+            [
+                ...groups.map(({ season, games }) =>
+                    games.length
+                        ? [
+                              action(yearLabel(season), () =>
+                                  openClub(games[0])
+                              ),
+                              ...stats(games)
+                          ]
+                        : [
+                              yearLabel(season),
+                              "No games",
+                              null,
+                              null,
+                              null,
+                              null
+                          ]
+                ),
+                ["All seasons", ...stats(games)]
+            ]
+        )
+    );
+    const log = panel(
+        "Game log",
+        "Select a game to see the club’s player results or a round to see all clubs."
+    );
+    log.classList.add("block", "club-history");
+    log.append(
+        table(
+            ["Season", "Round", "Tip-off", "Venue", "Game and player results"],
+            games.map(game => [
+                yearLabel(game.season),
+                roundLink(game.round, undefined, game.season),
+                date(game.tip),
+                game.home ? "Home" : "Away",
+                action(matchLine(game), () => openClub(game), "link game-link")
+            ])
+        )
+    );
+    $("main").append(
+        el("h1", "", page.label),
+        el("p", "muted", "All seasons · " + games.length + " recorded games"),
+        summary,
+        log
+    );
+}
+
+window.resetComparison = report => {
+    reports.clear();
+    visits.length = 0;
+    position = 0;
+    pending = data = undefined;
+    pages = [];
+    current = "Compare";
+    comparison = { kind: "Players", all: false };
+    Object.assign(search, {
+        text: "",
+        club: "",
+        round: "",
+        position: "",
+        page: 0
+    });
+    window.render(report);
+    window.scrollTo(0, 0);
+};
+window.cancelRefresh = () => {
+    pending = undefined;
+    $("nav").inert = $("main").inert = false;
+    $("#refresh").disabled = false;
+    draw();
+};
+
+;/* global window, positionFilter, document, views, comparison, editions, action, el, panel, table, fixed, yearLabel, shortDate, firstGame, $ */
+// Browser only. Reuse the dashboard report without sending selections to the server.
+const compareColors = ["#2261c4", "#d75512", "#008474", "#8d48b3", "#b52b5d"];
+const compareMetrics = {
+    Players: { points: "Fantasy points", minutes: "Minutes", pir: "PIR" },
+    Teams: {
+        scored: "Points scored",
+        conceded: "Points allowed",
+        margin: "Margin"
+    }
+};
+
+function comparisonIndex(reports, kind) {
+    const index = new Map();
+    function add(id, name, club, report, round, values, position) {
+        if (!id || !name) return;
+        if (!index.has(id))
+            index.set(id, {
+                id,
+                name,
+                aliases: new Set(),
+                clubs: new Set(),
+                records: new Map(),
+                games: 0
+            });
+        const item = index.get(id);
+        item.position ??= position;
+        item.aliases.add(name);
+        if (club) item.clubs.add(club);
+        if (!item.records.has(report.season))
+            item.records.set(report.season, new Map());
+        const rounds = item.records.get(report.season);
+        if (rounds.has(round)) {
+            if (!rounds.get(round).gap) item.games--;
+            rounds.set(round, { gap: "Multiple results" });
+        } else {
+            rounds.set(round, values);
+            if (!values.gap) item.games++;
+        }
+    }
+    for (const report of reports) {
+        if (kind === "Players") {
+            for (const r of report.players) {
+                if (r.position === "HC") {
+                    // The market profile is scoped to one season. Never link coaches by name.
+                    add(
+                        r.profile,
+                        r.name,
+                        r.club,
+                        report,
+                        r.round,
+                        Number.isFinite(r.points)
+                            ? { points: r.points }
+                            : { gap: "No coach result" },
+                        "HC"
+                    );
+                    continue;
+                }
+                if (!["played", "dnp", "unknown"].includes(r.status)) continue;
+                add(
+                    r.career,
+                    r.name,
+                    r.club,
+                    report,
+                    r.round,
+                    r.status === "played"
+                        ? {
+                              points: r.points,
+                              pir: r.pir,
+                              minutes: r.seconds == null ? null : r.seconds / 60
+                          }
+                        : {
+                              gap: r.status === "dnp" ? "DNP" : "Unknown status"
+                          },
+                    r.position
+                );
+            }
+        } else {
+            for (const game of report.fixtures) {
+                if (game.teams?.length !== 2) continue;
+                game.teams.forEach((team, i) => {
+                    const scored = team.score,
+                        conceded = game.teams[1 - i].score;
+                    add(
+                        team.code,
+                        team.name,
+                        team.code,
+                        report,
+                        game.round,
+                        Number.isFinite(scored) && Number.isFinite(conceded)
+                            ? { scored, conceded, margin: scored - conceded }
+                            : { gap: "Missing score" }
+                    );
+                });
+            }
+        }
+    }
+    return index;
+}
+
+function comparisonSeries(item, slots, metric) {
+    const samples = [];
+    const points = slots.map(({ season, round }) => {
+        const games = item?.records.get(season);
+        const rows =
+            round == null ? [...(games?.values() ?? [])] : [games?.get(round)];
+        const values = rows.map(r => r?.[metric]).filter(Number.isFinite);
+        if (!values.length)
+            return {
+                value: null,
+                count: 0,
+                gap: round == null ? "No values" : (rows[0]?.gap ?? "No value")
+            };
+        samples.push(...values);
+        return {
+            value: values.reduce((sum, v) => sum + v, 0) / values.length,
+            count: values.length
+        };
+    });
+    return {
+        points,
+        count: samples.length,
+        mean: samples.length
+            ? samples.reduce((sum, v) => sum + v, 0) / samples.length
+            : null
+    };
+}
+function toggleComparison(picks, item) {
+    const index = picks.findIndex(p => p.id === item.id);
+    if (index !== -1) picks.splice(index, 1);
+    else if (picks.length < compareColors.length) {
+        const color = compareColors.find(c => !picks.some(p => p.color === c));
+        picks.push({
+            id: item.id,
+            name: item.name,
+            color,
+            position: item.position
+        });
+    }
+}
+
+function comparisonRounds(reports) {
+    return [...reports]
+        .sort((a, b) => a.season.localeCompare(b.season))
+        .flatMap(report =>
+            Array.from({ length: report.scores.latest }, (_, i) => ({
+                season: report.season,
+                round: i + 1,
+                label: "R" + (i + 1),
+                date: shortDate(firstGame(i + 1, report))
+            }))
+        );
+}
+
+// Equally spaced rounds. Limit the tangent at each joint to both
+// adjacent rises so the cubic never overshoots a recorded value.
+function comparisonPath(points, slots, x, y) {
+    const heights = points.map(({ value }) =>
+        value == null ? null : y(value)
+    );
+    const joined = i =>
+        heights[i] != null &&
+        heights[i - 1] != null &&
+        slots[i].season === slots[i - 1].season;
+    function tangent(i) {
+        if (!joined(i) || !joined(i + 1)) return 0;
+        const left = heights[i] - heights[i - 1],
+            right = heights[i + 1] - heights[i];
+        return left * right <= 0
+            ? 0
+            : Math.sign(left) * Math.min(Math.abs(left), Math.abs(right));
+    }
+    let d = "";
+    heights.forEach((height, i) => {
+        if (height == null) return;
+        const end = x(i) + " " + height;
+        if (!joined(i)) {
+            d += "M" + end;
+            return;
+        }
+        const dx = (x(i) - x(i - 1)) / 3;
+        d +=
+            "C" +
+            [
+                x(i - 1) + dx,
+                heights[i - 1] + tangent(i - 1) / 3,
+                x(i) - dx,
+                height - tangent(i) / 3,
+                end
+            ].join(" ");
+    });
+    return d;
+}
+
+function chartSvg(tag, attrs, text) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs))
+        node.setAttribute(key, value);
+    if (text != null) node.textContent = text;
+    return node;
+}
+
+// Use normalized coordinates for the resizable single-series season and profile plots.
+function addRoundTrend(plot, items, y) {
+    if (items.length < 2) return;
+    const overlay = chartSvg("svg", {
+        class: "round-trend",
+        viewBox: "0 0 " + items.length * 100 + " 100",
+        preserveAspectRatio: "none",
+        "aria-hidden": "true"
+    });
+    const d = comparisonPath(
+        items,
+        items,
+        i => 100 * i + 50,
+        value => 100 - y(value)
+    );
+    overlay.append(
+        chartSvg("path", {
+            d,
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": 2,
+            "stroke-linejoin": "round",
+            "vector-effect": "non-scaling-stroke"
+        })
+    );
+    plot.prepend(overlay);
+}
+
+window.addRoundTrend = addRoundTrend;
+
+function comparisonBar(point, center, baseline, y, width, color, svg) {
+    if (point.value == null) {
+        const dnp = point.gap === "DNP";
+        return svg(
+            "text",
+            {
+                class: dnp ? "bar-dnp" : "bar-missing",
+                x: center,
+                y: baseline + 4,
+                "text-anchor": "middle",
+                fill: dnp ? color : "#788699"
+            },
+            dnp ? "×" : "–"
+        );
+    }
+    if (point.value === 0)
+        return svg("circle", {
+            class: "bar-zero",
+            cx: center,
+            cy: baseline,
+            r: 3.5,
+            fill: "white",
+            stroke: color,
+            "stroke-width": 2
+        });
+    const end = y(point.value);
+    const height = Math.max(1, Math.abs(end - baseline));
+    return svg("rect", {
+        class: "compare-bar",
+        x: center - width / 2,
+        y: point.value > 0 ? baseline - height : baseline,
+        width,
+        height,
+        fill: color,
+        rx: 1
+    });
+}
+
+function comparisonPlot(body, series, slots, metric, bars) {
+    const previousScroll = body.querySelector(".compare-scroll")?.scrollLeft;
+    const containerWidth = body.clientWidth;
+    const values = series
+        .flatMap(s => s.points.map(p => p.value))
+        .filter(Number.isFinite);
+    const recorded = p => p.value != null || (bars && p.gap === "DNP");
+    if (!series.some(s => s.points.some(recorded)))
+        return body.replaceChildren(
+            el(
+                "p",
+                "empty",
+                series.length
+                    ? "No recorded values for this selection."
+                    : "Select players or teams to draw the graph."
+            )
+        );
+    const svg = chartSvg;
+    const axisWidth = 44;
+    const width = Math.max(slots.length * 56, containerWidth - axisWidth),
+        top = 16,
+        bottom = 245,
+        height = 310;
+    const spacing = width / slots.length;
+    if (bars) values.push(0); // Bound the axis only. Missing results never count as zero.
+    const lowest = Math.min(...values),
+        highest = Math.max(...values);
+    const padding = Math.max(0.5, (highest - lowest) * 0.05);
+    const lo = lowest >= 0 ? Math.max(0, lowest - padding) : lowest - padding;
+    const hi = highest + padding;
+    const unit = 10 ** Math.floor(Math.log10((hi - lo) / 5));
+    const step = [1, 2, 2.5, 5, 10]
+        .map(k => k * unit)
+        .find(v => v * 5 >= hi - lo);
+    const min = Math.floor(lo / step) * step,
+        max = Math.ceil(hi / step) * step;
+    const x = i => (i + 0.5) * spacing;
+    const y = value => bottom - ((value - min) * (bottom - top)) / (max - min);
+    const axis = svg("svg", {
+        width: axisWidth,
+        height,
+        class: "comparison-axis",
+        "aria-hidden": "true"
+    });
+    const graph = svg("svg", {
+        width,
+        height,
+        class: "comparison-plot",
+        role: "img",
+        "aria-label": metric + " · See exact values in the table below"
+    });
+    for (let i = 0; i <= Math.round((max - min) / step); i++) {
+        const tick = min + i * step;
+        graph.append(
+            svg("line", {
+                x1: 0,
+                x2: width,
+                y1: y(tick),
+                y2: y(tick),
+                stroke: Math.abs(tick) < 1e-9 ? "#9baec3" : "#e2e9f0"
+            })
+        );
+        axis.append(
+            svg(
+                "text",
+                { x: axisWidth - 7, y: y(tick) + 4, "text-anchor": "end" },
+                Number(tick.toFixed(3))
+            )
+        );
+    }
+    const starts = [];
+    slots.forEach((slot, i) => {
+        if (slot.round === 1) {
+            starts.push(i);
+            if (i)
+                graph.append(
+                    svg("line", {
+                        x1: i * spacing,
+                        x2: i * spacing,
+                        y1: top,
+                        y2: height - 3,
+                        stroke: "#9baec3",
+                        "stroke-width": 2
+                    })
+                );
+        }
+        const [day, year] = slot.date.split(/ (?=\d{4}$)/);
+        const anchor = { x: x(i), "text-anchor": "middle" };
+        graph.append(
+            svg(
+                "text",
+                {
+                    ...anchor,
+                    y: bottom + 22,
+                    class: "compare-round",
+                    "font-weight": 600
+                },
+                slot.label
+            ),
+            svg(
+                "text",
+                { ...anchor, y: bottom + 39, class: "compare-day" },
+                day
+            ),
+            svg(
+                "text",
+                { ...anchor, y: bottom + 54, class: "compare-day" },
+                year
+            )
+        );
+    });
+    // Keep each selection in the same column even when a result is missing.
+    const stride = Math.min(20, (spacing - 8) / series.length);
+    const trends = svg("g", {
+        class: "compare-trends",
+        "pointer-events": "none"
+    });
+    for (const [column, line] of series.entries()) {
+        if (bars) {
+            const offset = (column - (series.length - 1) / 2) * stride;
+            const group = svg("g", { class: "bar-series" });
+            line.points.forEach((point, i) => {
+                const mark = comparisonBar(
+                    point,
+                    x(i) + offset,
+                    y(0),
+                    y,
+                    stride - 2,
+                    line.color,
+                    svg
+                );
+                mark.append(
+                    svg(
+                        "title",
+                        {},
+                        [
+                            line.name,
+                            yearLabel(slots[i].season),
+                            slots[i].label,
+                            point.gap ?? fixed(point.value)
+                        ].join(" · ")
+                    )
+                );
+                group.append(mark);
+            });
+            graph.append(group);
+            const center = i => x(i) + offset;
+            const d = comparisonPath(line.points, slots, center, y);
+            trends.append(
+                svg("path", {
+                    d,
+                    stroke: line.color,
+                    fill: "none",
+                    "stroke-width": 2,
+                    "stroke-linejoin": "round"
+                })
+            );
+            line.points.forEach(({ value }, i) => {
+                if (value != null && value !== 0)
+                    trends.append(
+                        svg("circle", {
+                            cx: center(i),
+                            cy: y(value),
+                            r: 2.6,
+                            fill: line.color,
+                            stroke: "white",
+                            "stroke-width": 1
+                        })
+                    );
+            });
+            continue;
+        }
+        const d = comparisonPath(line.points, slots, x, y);
+        graph.append(
+            svg("path", {
+                d,
+                fill: "none",
+                stroke: line.color,
+                "stroke-width": 2.6,
+                "stroke-linejoin": "round"
+            })
+        );
+        line.points.forEach(({ value }, i) => {
+            if (value != null)
+                graph.append(
+                    svg("circle", {
+                        cx: x(i),
+                        cy: y(value),
+                        r: 4,
+                        fill: line.color,
+                        stroke: "white",
+                        "stroke-width": 1.4
+                    })
+                );
+        });
+    }
+    if (bars) {
+        graph.append(trends);
+        // Keep the hollow zero and gap markers visible above crossing trends.
+        for (const mark of graph.querySelectorAll(
+            ".bar-zero, .bar-dnp, .bar-missing"
+        ))
+            graph.append(mark);
+    }
+    const cursor = bars
+        ? svg("rect", {
+              y: top,
+              height: bottom - top,
+              width: spacing - 2,
+              fill: "#edf3fb"
+          })
+        : svg("line", {
+              y1: top,
+              y2: bottom,
+              stroke: "#58687b",
+              visibility: "hidden"
+          });
+    graph.prepend(cursor);
+    const box = el("div"),
+        readout = el("div", "compare-readout");
+    let inspected;
+    function inspect(i) {
+        if (inspected === i) return;
+        inspected = i;
+        if (bars) cursor.setAttribute("x", i * spacing + 1);
+        else {
+            cursor.setAttribute("x1", x(i));
+            cursor.setAttribute("x2", x(i));
+        }
+        cursor.setAttribute("visibility", "visible");
+        readout.replaceChildren(
+            el(
+                "b",
+                "",
+                [
+                    yearLabel(slots[i].season),
+                    slots[i].label,
+                    slots[i].date
+                ].join(" · ")
+            )
+        );
+        for (const s of series) {
+            const p = s.points[i];
+            const entry = el(
+                "span",
+                "",
+                s.name + " " + (p.gap ?? fixed(p.value))
+            );
+            entry.style.borderColor = s.color;
+            readout.append(entry);
+        }
+    }
+    graph.onpointermove = event => {
+        const px = event.clientX - graph.getBoundingClientRect().left;
+        inspect(
+            Math.max(0, Math.min(slots.length - 1, Math.floor(px / spacing)))
+        );
+    };
+    const plot = el("div", "compare-window");
+    const scroll = el("div", "chart-scroll compare-scroll");
+    scroll.tabIndex = 0;
+    scroll.setAttribute("aria-label", "Scroll through rounds");
+    scroll.append(graph);
+    plot.append(axis, scroll);
+    const jumps = el("div", "compare-jumps");
+    for (const i of starts) {
+        const button = action(
+            yearLabel(slots[i].season),
+            () => {
+                scroll.scrollLeft = i * spacing;
+                inspect(i);
+            },
+            "jump-season"
+        );
+        jumps.append(button);
+    }
+    const pan = direction => {
+        scroll.scrollLeft +=
+            direction * Math.max(spacing, scroll.clientWidth - spacing);
+    };
+    const back = action("←", () => pan(-1), "jump-rounds");
+    const next = action("→", () => pan(1), "jump-rounds");
+    back.setAttribute("aria-label", "Earlier rounds");
+    next.setAttribute("aria-label", "Later rounds");
+    jumps.append(back, next);
+    function syncScroll() {
+        back.disabled = scroll.scrollLeft <= 1;
+        next.disabled = scroll.scrollLeft + scroll.clientWidth >= width - 1;
+        const middle = Math.max(0, scroll.scrollLeft + scroll.clientWidth / 2);
+        if (
+            inspected == null ||
+            x(inspected) < scroll.scrollLeft ||
+            x(inspected) > scroll.scrollLeft + scroll.clientWidth
+        )
+            inspect(Math.min(slots.length - 1, Math.floor(middle / spacing)));
+        const current = starts.findLastIndex(i => i * spacing <= middle);
+        starts.forEach((_, j) =>
+            jumps.children[j].setAttribute(
+                "aria-pressed",
+                String(j === current)
+            )
+        );
+    }
+    const latest = slots.findLastIndex((_, i) =>
+        series.some(s => recorded(s.points[i]))
+    );
+    box.append(jumps, plot, readout);
+    if (bars)
+        box.append(
+            el(
+                "p",
+                "muted bar-key",
+                "○  Zero     " +
+                    (comparison.kind === "Players"
+                        ? "×  Did not play     "
+                        : "") +
+                    "–  Unavailable"
+            )
+        );
+    scroll.onscroll = syncScroll;
+    body.replaceChildren(box);
+    scroll.scrollLeft =
+        previousScroll ?? Math.max(0, x(latest) - scroll.clientWidth + spacing);
+    if (previousScroll == null) inspect(latest);
+    syncScroll();
+}
+
+views.Compare = report => {
+    const { kind, all } = comparison;
+    const reports = all ? editions() : [report];
+    const index = comparisonIndex(reports, kind);
+    const entries = [...index.values()].sort(
+        (a, b) => b.games - a.games || a.name.localeCompare(b.name)
+    );
+    const metrics = compareMetrics[kind];
+    const state = (comparison[kind] ??= {
+        metric: Object.keys(metrics)[0],
+        chart: kind === "Players" ? "Bars" : "Lines",
+        query: "",
+        picks: []
+    });
+    if (!state.initialized && entries.length) {
+        for (const item of entries
+            .filter(e => e.games && e.position !== "HC")
+            .slice(0, 2))
+            toggleComparison(state.picks, item);
+        state.initialized = true;
+    }
+    const { picks } = state;
+    const slots = comparisonRounds(reports);
+    const heading = el("div", "line");
+    const modes = el("div", "choices");
+    for (const mode of Object.keys(compareMetrics)) {
+        const button = action(
+            mode,
+            () => {
+                comparison.kind = mode;
+                $("main").replaceChildren();
+                views.Compare(report);
+            },
+            "choice"
+        );
+        button.setAttribute("aria-pressed", String(kind === mode));
+        modes.append(button);
+    }
+    heading.append(el("h1", "", "Compare " + kind.toLowerCase()), modes);
+    const layout = el("div", "compare-layout");
+    const picker = panel("Choose up to five");
+    const input = el("input"),
+        choices = el("div", "compare-list"),
+        counter = el("span", "muted");
+    input.type = "search";
+    input.placeholder =
+        kind === "Players" ? "Player, coach or club" : "Find a team";
+    input.setAttribute("aria-label", input.placeholder);
+    input.value = state.query;
+    input.oninput = () => {
+        state.query = input.value;
+        choices.scrollTop = 0;
+        options();
+    };
+    const clear = action("Clear", () => {
+        picks.length = 0;
+        update();
+    });
+    const selection = el("div", "line");
+    selection.append(counter, clear);
+    picker.append(
+        el(
+            "p",
+            "muted",
+            kind === "Players"
+                ? "Sorted by appearances"
+                : "Sorted by games played"
+        ),
+        input,
+        ...(kind === "Players"
+            ? [
+                  positionFilter(
+                      state,
+                      entries.map(e => e.position),
+                      () => {
+                          choices.scrollTop = 0;
+                          options();
+                      }
+                  )
+              ]
+            : []),
+        selection,
+        choices
+    );
+    const chart = panel("Performance by round");
+    const buttons = el("div", "choices"),
+        legend = el("div", "compare-legend"),
+        body = el("div");
+    for (const [key, label] of Object.entries(metrics)) {
+        const button = action(
+            label,
+            () => {
+                state.metric = key;
+                update();
+            },
+            "choice"
+        );
+        button.value = key;
+        buttons.append(button);
+    }
+    const styles = el("div", "choices chart-types");
+    styles.setAttribute("role", "group");
+    styles.setAttribute("aria-label", "Chart type");
+    for (const label of ["Bars", "Lines"]) {
+        const button = action(
+            label,
+            () => {
+                state.chart = label;
+                update();
+            },
+            "choice"
+        );
+        button.value = label;
+        styles.append(button);
+    }
+    const toolbar = el("div", "compare-toolbar");
+    toolbar.append(buttons, styles);
+    chart.append(toolbar, legend, body);
+    layout.append(picker, chart);
+    $("main").append(heading, layout);
+    const fold = value =>
+        value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+    function options() {
+        const query = fold(state.query);
+        const matches = entries.filter(
+            e =>
+                (!state.position || state.position === e.position) &&
+                fold([...e.aliases, ...e.clubs].join(" ")).includes(query)
+        );
+        const top = choices.scrollTop;
+        choices.replaceChildren();
+        for (const item of matches) {
+            const pick = picks.find(p => p.id === item.id);
+            const button = action(
+                "",
+                () => {
+                    toggleComparison(picks, item);
+                    update();
+                    choices.children[matches.indexOf(item)]?.focus({
+                        preventScroll: true
+                    });
+                },
+                "compare-option"
+            );
+            button.setAttribute("aria-pressed", String(Boolean(pick)));
+            button.disabled = !pick && picks.length === compareColors.length;
+            const mark = el("span", "compare-mark", pick ? "✓" : "+");
+            if (pick) mark.style.background = pick.color;
+            const label = el("span", "", item.name);
+            label.append(
+                el(
+                    "small",
+                    "muted",
+                    [item.position, ...item.clubs].filter(Boolean).join(" · ")
+                )
+            );
+            button.append(mark, label);
+            choices.append(button);
+        }
+        if (!matches.length)
+            choices.append(
+                el(
+                    "p",
+                    "muted",
+                    entries.length
+                        ? "No matches. Try a different name."
+                        : "No official results in this season."
+                )
+            );
+        choices.scrollTop = top;
+    }
+    function update() {
+        options();
+        counter.textContent = picks.length + " / 5 selected";
+        clear.disabled = !picks.length;
+        for (const b of styles.children)
+            b.setAttribute("aria-pressed", String(b.value === state.chart));
+        const hasCoach = picks.some(p => p.position === "HC");
+        const metric = hasCoach ? "points" : state.metric;
+        for (const b of buttons.children) {
+            b.disabled = hasCoach && b.value !== "points";
+            b.title = b.disabled
+                ? "Remove coaches to compare player-only statistics."
+                : "";
+            b.setAttribute("aria-pressed", String(b.value === metric));
+        }
+        const series = picks.map(p => {
+            const item = index.get(p.id);
+            return {
+                ...p,
+                name: item?.name ?? p.name,
+                ...comparisonSeries(item, slots, metric)
+            };
+        });
+        legend.replaceChildren();
+        for (const s of series) {
+            const chip = action(
+                s.name +
+                    (s.position === "HC" ? " · HC" : "") +
+                    (s.count ? "" : " · No data") +
+                    "  ×",
+                () => {
+                    toggleComparison(picks, s);
+                    update();
+                },
+                "compare-chip"
+            );
+            chip.style.borderColor = s.color;
+            chip.setAttribute("aria-label", "Remove " + s.name);
+            legend.append(chip);
+        }
+        comparisonPlot(
+            body,
+            series,
+            slots,
+            metrics[metric],
+            state.chart === "Bars"
+        );
+        if (!series.length) return;
+        const info = hasCoach
+            ? "Coach scores use club results and overtime. Only Fantasy points apply to both players and coaches."
+            : kind === "Players"
+              ? "Player averages use recorded appearances. Fantasy points are box-score estimates before lineup multipliers."
+              : "Team averages use recorded games. Margin is points scored minus points allowed.";
+        body.append(
+            el(
+                "p",
+                "muted",
+                info +
+                    (state.chart === "Bars"
+                        ? " "
+                        : " Gaps indicate missing or ambiguous results. ") +
+                    (all
+                        ? "Each season includes only games collected so far."
+                        : "")
+            )
+        );
+        const summary = table(
+            [
+                kind === "Players" ? "Player" : "Team",
+                "Games with data",
+                "Per game"
+            ],
+            series.map(s => [s.name, s.count, fixed(s.mean)])
+        );
+        body.append(summary);
+        function valuesTable(label, columns, rows) {
+            const details = el("details", "compare-values");
+            details.append(el("summary", "", label), table(columns, rows));
+            body.append(details);
+        }
+        const names = series.map(s => s.name);
+        valuesTable(
+            "Exact values · " + metrics[metric],
+            [...(all ? ["Season"] : []), "Round", "First game", ...names],
+            slots.map((slot, i) => [
+                ...(all ? [yearLabel(slot.season)] : []),
+                slot.label,
+                slot.date,
+                ...series.map(s => s.points[i].gap ?? fixed(s.points[i].value))
+            ])
+        );
+        if (all) {
+            const seasons = [...reports].reverse();
+            const averages = series.map(s =>
+                comparisonSeries(index.get(s.id), seasons, metric)
+            );
+            valuesTable(
+                "Season averages · " + metrics[metric],
+                ["Season", ...names],
+                seasons.map((r, i) => [
+                    yearLabel(r.season),
+                    ...averages.map(s => {
+                        const point = s.points[i];
+                        return (
+                            point.gap ??
+                            fixed(point.value) +
+                                " (" +
+                                point.count +
+                                (point.count === 1 ? " game)" : " games)")
+                        );
+                    })
+                ])
+            );
+        }
+    }
+    update();
+};
+
+;/* global window, views, el, action, $, reports */
+(() => {
+    delete views.Collector;
+    const bar = el("aside", "snapshot");
+    const message = el("span");
+    message.setAttribute("role", "status");
+    const file = el("input");
+    file.type = "file";
+    file.accept = ".elfkey";
+    file.hidden = true;
+    const open = action("Open seasons", () => file.click(), "open-key");
+    bar.append(message, open, file);
+    $("nav").after(bar);
+    let view, key, manifest;
+    window.history.scrollRestoration = "manual";
+    window.recordVisit = index => window.history.pushState({ view, index }, "");
+    window.addEventListener("popstate", event => {
+        if (event.state?.view === view) window.restoreVisit(event.state.index);
+    });
+    function start(report) {
+        view = window.crypto.randomUUID();
+        window.history.replaceState({ view, index: 0 }, "");
+        window.resetComparison(report);
+    }
+
+    // The sample is independent of the collector and the encrypted files.
+    function sample() {
+        const fixtures = [],
+            players = [];
+        const names = [
+            "Alex Vale",
+            "Blair North",
+            "Cleo West",
+            "Dani Hill",
+            "Eli Green",
+            "Finn Dale",
+            "Gabe Stone",
+            "Harper Reed"
+        ];
+        const scores = [
+            [12, 18, 23, 16, 11, 19, 28, 22, 14, 24, 20, 27],
+            [19, 15, 12, 21, 25, 16, 13, 18, null, 17, 26, 21]
+        ];
+        for (let i = 0; i < 12; i++) {
+            const tip = Date.UTC(2026, 9, 1 + i * 7, 18),
+                round = i + 1;
+            const teams = [
+                { code: "HBR", name: "Harbor", score: 73 + ((i * 7) % 23) },
+                { code: "RDG", name: "Ridge", score: 82 + ((i * 11) % 15) }
+            ];
+            if (teams[0].score === teams[1].score) teams[0].score++;
+            fixtures.push({ round, tip, game: round, teams });
+            names.forEach((name, n) => {
+                const team = teams[n % 2],
+                    coach = n >= 6;
+                const points =
+                    n < 2 ? scores[n][i] : 8 + ((i * 5 + n * 7) % 16);
+                players.push({
+                    name,
+                    round,
+                    tip,
+                    points,
+                    profile: name,
+                    career: coach ? null : name,
+                    club: team.name,
+                    clubCode: team.code,
+                    opponent: teams[1 - (n % 2)].name,
+                    position: ["G", "F", "C", "G", "F", "C", "HC", "HC"][n],
+                    status: coach ? "coach" : points == null ? "dnp" : "played",
+                    seconds: coach || points == null ? null : 990 + points * 26,
+                    pir: coach ? null : points,
+                    price: null
+                });
+            });
+        }
+        return {
+            mode: "sample",
+            season: "E2026",
+            currentSeason: "E2026",
+            archives: [],
+            expectedClubs: 2,
+            scores: { latest: 12, rows: [] },
+            fixtures,
+            players
+        };
+    }
+
+    async function get(path) {
+        const res = await fetch(path, {
+            credentials: "omit",
+            redirect: "error",
+            cache: "no-store"
+        });
+        if (!res.ok) throw new Error();
+        return res;
+    }
+    async function index() {
+        const m = await (await get("manifest.json")).json();
+        if (
+            m.version !== 1 ||
+            !Number.isSafeInteger(m.collectedAt) ||
+            !m.seasons.length ||
+            m.current !== m.seasons[0].season ||
+            !m.seasons.every(
+                s =>
+                    Number.isSafeInteger(s.bytes) &&
+                    s.bytes >= 28 &&
+                    /^E\d{4}$/.test(s.season) &&
+                    /^[a-f0-9]{64}$/.test(s.sha256)
+            )
+        )
+            throw new Error();
+        return m;
+    }
+    async function load(m, code, k) {
+        const entry = m.seasons.find(s => s.season === code);
+        const old = reports.get(code);
+        let raw;
+        if (old?.digest === entry.sha256) raw = old;
+        else {
+            const bytes = new Uint8Array(
+                await (await get(code + ".bin?v=" + entry.sha256)).arrayBuffer()
+            );
+            const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+            if (
+                bytes.length !== entry.bytes ||
+                Array.from(new Uint8Array(digest), n =>
+                    n.toString(16).padStart(2, "0")
+                ).join("") !== entry.sha256
+            )
+                throw new Error();
+            const compressed = await window.crypto.subtle.decrypt(
+                {
+                    name: "AES-GCM",
+                    iv: bytes.slice(0, 12),
+                    additionalData: new TextEncoder().encode(
+                        "euroleague-dashboard:v1:" + code
+                    )
+                },
+                k,
+                bytes.slice(12)
+            );
+            raw = await new Response(
+                new Blob([compressed])
+                    .stream()
+                    .pipeThrough(new DecompressionStream("gzip"))
+            ).json();
+            if (
+                raw.season !== code ||
+                !raw.fixtures?.length ||
+                !raw.players?.length
+            )
+                throw new Error();
+            raw.players.forEach(p => (p.price = null));
+        }
+        const expectedClubs = ["E2023", "E2024"].includes(code) ? 18 : 20;
+        const latest =
+            code === m.current
+                ? Math.max(...raw.fixtures.map(f => f.round))
+                : 2 * (expectedClubs - 1);
+        return {
+            ...raw,
+            expectedClubs,
+            mode: "snapshot",
+            digest: entry.sha256,
+            now: m.collectedAt,
+            currentSeason: m.current,
+            archives: m.seasons.slice(1).map(s => s.season),
+            scores: { latest, rows: [] }
+        };
+    }
+    async function update(code, selectedFile) {
+        window.beginRefresh();
+        open.disabled = true;
+        try {
+            if (selectedFile) {
+                if (selectedFile.size !== 32) throw new Error();
+                const k = await window.crypto.subtle.importKey(
+                    "raw",
+                    await selectedFile.arrayBuffer(),
+                    "AES-GCM",
+                    false,
+                    ["decrypt"]
+                );
+                const m = await index();
+                const first = await load(m, m.current, k);
+                start(first);
+                manifest = m;
+                key = k;
+                open.textContent = "Lock";
+                open.onclick = () => window.location.reload();
+            } else {
+                const m = code ? manifest : await index();
+                // Refresh all already-open seasons together, without mixing versions.
+                const list =
+                    code === "all"
+                        ? m.seasons.map(s => s.season)
+                        : code
+                          ? [code]
+                          : Array.from(reports.keys());
+                const loaded = await Promise.all(
+                    list.map(s => load(m, s, key))
+                );
+                manifest = m;
+                const [first, ...editions] = loaded;
+                window.render(editions.length ? { ...first, editions } : first);
+            }
+            message.textContent = "Collected seasons · Key stays in this tab";
+        } catch {
+            message.textContent = selectedFile
+                ? "Could not open seasons. Check the key file and connection."
+                : "Season unavailable. Showing the last loaded data. Try Refresh.";
+            window.cancelRefresh();
+        } finally {
+            open.disabled = false;
+            file.value = "";
+        }
+    }
+    window.switchSeason = code => update(code || manifest.current);
+    file.onchange = () => {
+        if (file.files[0]) update(null, file.files[0]);
+    };
+    $("#refresh").onclick = () => (key ? update() : window.location.reload());
+    message.textContent =
+        "Sample data · Choose your .elfkey file to view collected seasons.";
+    start(sample());
+})();
+</script>
+    </body>
+</html>
