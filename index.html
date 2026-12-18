@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <meta
             http-equiv="Content-Security-Policy"
-            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-niK12r64OmrX6yLbq3Crg6+N/fI4U+if9h1jN8MCFek='; connect-src 'self'; base-uri 'none'; form-action 'none'"
+            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-wRheWZFQwvCC5uFQd6IcbdCXwpAJbhbtFCu+IbG0uhg='; connect-src 'self'; base-uri 'none'; form-action 'none'"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" /><title>EuroLeague Fantasy Dashboard</title>
         <style>
@@ -3704,8 +3704,7 @@ views.Compare = report => {
                 start(first);
                 manifest = m;
                 key = k;
-                open.textContent = "Lock";
-                open.onclick = () => window.location.reload();
+                open.hidden = true;
             } else {
                 const m = code ? manifest : await index();
                 // Refresh all already-open seasons together, without mixing versions.
