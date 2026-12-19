@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <meta
             http-equiv="Content-Security-Policy"
-            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-WzfnjHGYl44z3qoOjsdF9WeG5slLIDWmrK2G/ccuSls='; connect-src 'self'; base-uri 'none'; form-action 'none'"
+            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-XwQb0i19j1usL+4uWVKKi/VFpVq6/cVruwWaNJosdak='; connect-src 'self'; base-uri 'none'; form-action 'none'"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" /><title>EuroLeague Fantasy Dashboard</title>
         <style>
@@ -1385,6 +1385,12 @@ const views = { Collector: collector, Season: season, Players: players };
 let current = "Collector",
     data;
 function freshness(report) {
+    if (report.mode === "snapshot" && report.lastImport) {
+        const { at, round, turn, games } = report.lastImport;
+        const season = report.currentSeason;
+        const count = season === "E2026" ? games + "/10" : games;
+        return `Last import ${date(at)} · ${season} · Round ${round} · Turn ${turn ?? "unknown"} · ${count} games`;
+    }
     return (
         (report.mode === "snapshot" ? "Collected " : "Refreshed ") +
         date(report.now)
@@ -3575,6 +3581,7 @@ views.Compare = report => {
             mode: "snapshot",
             digest: entry.sha256,
             now: m.collectedAt,
+            lastImport: m.lastImport,
             currentSeason: m.current,
             archives: m.seasons.slice(1).map(s => s.season),
             scores: { latest, rows: [] }
